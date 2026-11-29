@@ -10,6 +10,8 @@ namespace Workbench.Demo
         Material regolith, rock, habitat, solar, warm, vista, planetSkin, ringDust, starfield, cometDust;
         Mesh cube, cylinder, sphere;
         Transform relayDoor, relayDish, relayRover;
+        BoxCollider relayRoverBody;
+        Renderer apertureVista;
 
         void BuildWorld()
         {
@@ -454,8 +456,8 @@ namespace Workbench.Demo
             Pylon(342);
             Pylon(76);
 
-            Add(aperture, "Moon vista", DiscMesh(8.6f), vista, new Vector3(0, 0, .7f), Vector3.one,
-                Quaternion.identity);
+            apertureVista = Add(aperture, "Moon vista", DiscMesh(8.6f), vista,
+                new Vector3(0, 0, .7f), Vector3.one, Quaternion.identity).GetComponent<Renderer>();
             Lamp("Aperture glow", new Vector3(10, 9.2f, 113.5f), new Color32(122, 196, 255, 255), 26, 6);
             Label("JUMP RELAY / 07", new Vector3(10, 20.4f, 118.2f), .34f,
                 new Color32(154, 220, 240, 255));
@@ -825,8 +827,14 @@ namespace Workbench.Demo
         {
             var rover = relayRover = new GameObject("Maintenance rover").transform;
             rover.SetParent(moonRoot, false);
-            rover.localPosition = new Vector3(7.4f, 0, 239);
+            rover.localPosition = new Vector3(9.7f, 0, 238.5f);
             rover.localRotation = Quaternion.Euler(0, 42, 0);
+
+            // The escort parks beside the walking lane, but it still needs a solid body so the
+            // technician cannot walk through it when sprinting to catch up.
+            relayRoverBody = rover.gameObject.AddComponent<BoxCollider>();
+            relayRoverBody.center = new Vector3(0, .95f, 0);
+            relayRoverBody.size = new Vector3(2.9f, 1.9f, 3.7f);
 
             Box(rover, "Rover chassis", pale, new Vector3(0, 1.15f, 0), new Vector3(2.2f, .9f, 3.2f));
             Box(rover, "Rover skirt", dark, new Vector3(0, .72f, 0), new Vector3(2.4f, .35f, 3.4f));

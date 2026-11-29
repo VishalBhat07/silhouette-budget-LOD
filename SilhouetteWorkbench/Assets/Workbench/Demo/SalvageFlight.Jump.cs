@@ -25,6 +25,9 @@ namespace Workbench.Demo
 
         void ApplyJumpEffects(float time)
         {
+            // Reveal the actual destination once the ship crosses the panorama plane.
+            // The trailing camera can then see the ship through the aperture.
+            apertureVista.enabled = Shuttle.Root.position.z < apertureVista.transform.position.z;
             float arrival = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(3.24f, 4.0f, time));
             float departure = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(4.04f, 4.7f, time));
             float energy = arrival * (1 - departure);

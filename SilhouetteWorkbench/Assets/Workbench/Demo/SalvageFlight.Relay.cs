@@ -7,14 +7,17 @@ namespace Workbench.Demo
     {
         static readonly Vector3 RelaySpawn = new(5.3f, .34f, 234.4f);
         static readonly Vector3 CradlePosition = new(22.4f, 4.65f, 250);
+        // Stops follow the right-hand edge of the service lane and ramp so the rover leads
+        // without occupying the technician's walking line. The last stop parks clear of the uplink.
         static readonly Vector3[] RoverStops =
         {
-            new(7.6f, .30f, 240),
-            new(7.6f, -.2f, 250),
-            new(13.05f, 3.2f, 250),
-            new(14.6f, 3.2f, 250),
-            new(18.7f, 3.2f, 250),
-            new(21.8f, 3.2f, 248.5f)
+            new(9.7f, .30f, 239.5f),
+            new(9.7f, -.2f, 247.2f),
+            new(9.7f, 1.15f, 251.0f),
+            new(13.05f, 3.2f, 250.6f),
+            new(14.6f, 3.2f, 250.6f),
+            new(18.7f, 3.2f, 250.6f),
+            new(21.5f, 3.2f, 252.4f)
         };
         static readonly Color Amber = new Color32(255, 168, 89, 255);
         static readonly Color Green = new Color32(43, 216, 94, 255);
@@ -151,6 +154,7 @@ namespace Workbench.Demo
             fallingSpeed = RelayPlayer.isGrounded ? -4 : Mathf.Max(-22, fallingSpeed - 20 * elapsed);
             var delta = (direction * (sprinting ? 6.5f : 4.1f) + Vector3.up * fallingSpeed) * elapsed;
             int steps = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / .18f));
+            Physics.SyncTransforms();
             for (int i = 0; i < steps; i++) RelayPlayer.Move(delta / steps);
             var travel = RelayPlayer.transform.position - before;
             travel.y = 0;
@@ -174,11 +178,19 @@ namespace Workbench.Demo
                 if (!crossingDoor)
                 {
                     var motion = target - relayRover.localPosition;
-                    relayRover.localPosition = Vector3.MoveTowards(relayRover.localPosition, target, 3.3f * elapsed);
+                    var next = Vector3.MoveTowards(relayRover.localPosition, target, 5.0f * elapsed);
                     motion.y = 0;
+                    var heading = relayRover.localRotation;
                     if (motion.sqrMagnitude > .001f)
-                        relayRover.localRotation = Quaternion.RotateTowards(relayRover.localRotation,
+                        heading = Quaternion.RotateTowards(heading,
                             Quaternion.LookRotation(motion), 150 * elapsed);
+
+                    // A transform-driven rover can move into a controller even with a solid collider.
+                    // Check the proposed pose before moving so the escort yields on contact.
+                    if (!Physics.ComputePenetration(relayRoverBody, moonRoot.TransformPoint(next),
+                            moonRoot.rotation * heading, RelayPlayer, position, RelayPlayer.transform.rotation,
+                            out _, out _))
+                        relayRover.SetLocalPositionAndRotation(next, heading);
                     if (Vector3.Distance(relayRover.localPosition, target) < .025f) escortStop++;
                 }
             }

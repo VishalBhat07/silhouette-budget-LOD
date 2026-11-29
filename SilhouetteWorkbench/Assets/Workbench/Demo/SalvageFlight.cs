@@ -106,6 +106,15 @@ namespace Workbench.Demo
         Material Glass(string label, Color colour)
         {
             colour.a = .15f;
+            var canopyShader = Resources.Load<Shader>("OrbitalCanopy");
+            if (canopyShader != null && canopyShader.isSupported)
+            {
+                var canopy = new Material(canopyShader) { name = label };
+                canopy.SetColor("_BaseColor", colour);
+                owned.Add(canopy);
+                return canopy;
+            }
+
             var material = new Material(litShader) { name = label, color = colour };
             material.SetFloat("_Metallic", .1f);
             material.SetFloat("_Smoothness", .92f);
@@ -278,7 +287,7 @@ namespace Workbench.Demo
             {
                 chasePosition = Vector3.Lerp(chasePosition, desired, 1 - Mathf.Exp(-9f * Time.deltaTime));
             }
-            var aim = root.TransformPoint(new Vector3(0, 2.6f, 2.6f));
+            var aim = root.TransformPoint(new Vector3(0, .6f, 1.5f));
             ChaseCamera.transform.SetPositionAndRotation(chasePosition,
                 Quaternion.LookRotation(aim - chasePosition, Vector3.up));
         }
