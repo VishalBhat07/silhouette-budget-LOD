@@ -774,7 +774,8 @@ namespace Workbench.Demo
             Lamp("Dish beacon", new Vector3(30.9f, 14.25f, 252.9f), new Color32(150, 220, 255, 255), 5, 2.2f);
 
             // Docking arm with two elbows and a grapple head.
-            var arm = new GameObject("Docking arm").transform;
+            stationHardware = station;
+            var arm = stationGrapple = new GameObject("Docking arm").transform;
             arm.SetParent(station, false);
             arm.localPosition = new Vector3(14.6f, 3.4f, 259);
             Box(arm, "Arm base", steel, new Vector3(0, .7f, 0), new Vector3(1.9f, 1.4f, 1.9f));

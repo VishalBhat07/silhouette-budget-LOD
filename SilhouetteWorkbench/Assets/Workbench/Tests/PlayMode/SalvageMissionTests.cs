@@ -12,6 +12,61 @@ namespace Workbench.Tests
     public class SalvageMissionTests
     {
         [UnityTest]
+        public IEnumerator FlightHardwareHasFourMeasuredLevelsAndFitsEveryPilotCap()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/Workbench/Scenes/ShuttleFlight.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var flight = Object.FindAnyObjectByType<SalvageFlight>();
+            flight.SetPlaying(false);
+            var controller = flight.FlightLods;
+            Assert.That(controller, Is.Not.Null);
+            var parts = controller.PrepareEvaluation();
+            Assert.That(parts.Count, Is.GreaterThan(10));
+            var levels = new int[parts.Count];
+            foreach (var part in parts) Assert.That(part.FinestLevel, Is.EqualTo(3), part.Id);
+
+            foreach (var time in new[] { 0f, 2.45f, 3.4f, 4.6f, 6.25f, SalvageFlight.Duration })
+            {
+                flight.SetClock(time);
+                foreach (var camera in new[] { flight.CockpitCamera, flight.ChaseCamera })
+                {
+                    camera.aspect = 16f / 9;
+                    foreach (var cap in new[] { 32000, 64000, 112000 })
+                    foreach (LodPolicy policy in System.Enum.GetValues(typeof(LodPolicy)))
+                    {
+                        var decision = controller.SelectForPose(camera, policy, cap, levels);
+                        Assert.That(decision.Feasible, Is.True, $"{camera.name}, {time}, {policy}, {cap}");
+                        Assert.That(decision.Spent, Is.LessThanOrEqualTo(cap));
+                    }
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator RelayRoverWaitsWhenTheTechnicianBlocksItsPath()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/Workbench/Scenes/ShuttleFlight.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var flight = Object.FindAnyObjectByType<SalvageFlight>();
+            flight.SetClock(SalvageFlight.Duration);
+            Assert.That(flight.BeginRelayWalk(), Is.True);
+            var rover = GameObject.Find("Maintenance rover").transform;
+            flight.RelayPlayer.transform.position = rover.position + new Vector3(0, .2f, 2.8f);
+            Physics.SyncTransforms();
+            var start = rover.position;
+
+            flight.SendMessage("AdvanceRover", .25f);
+
+            Assert.That(rover.position, Is.EqualTo(start), "The rover should yield to the technician.");
+            flight.RelayPlayer.transform.position += Vector3.left * 4;
+            Physics.SyncTransforms();
+            flight.SendMessage("AdvanceRover", .25f);
+            Assert.That(Vector3.Distance(rover.position, start), Is.GreaterThan(.5f));
+        }
+
+        [UnityTest]
         public IEnumerator FullRecoveryMissionCanBeCompletedAndRestarted()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(

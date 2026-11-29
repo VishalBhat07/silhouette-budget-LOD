@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31f318fa3a2a479b8de3f9b5fbde0718, type: 3}
+  m_Name: FlightLodAssets
+  m_EditorClassIdentifier:
+  families:
+  - name: turbine_cage
+    meshes:
+    - {fileID: -2432090755550338912, guid: bb9cdee14611eca03bfb28dacec78b82, type: 3}
+    - {fileID: -2432090755550338912, guid: 23c6ed694148dd54d24e46ae51d26885, type: 3}
+    - {fileID: -2432090755550338912, guid: 974bc14c1b8df0d9f9ffe1d303bd0f53, type: 3}
+    - {fileID: -2432090755550338912, guid: cfb439ac37cbbd279fc9c64c2fbb22eb, type: 3}
+    silhouettes: {fileID: 4900000, guid: 66afb92e427f3384b96ce6a1aa28a25c, type: 3}
+  - name: heat_exchanger
+    meshes:
+    - {fileID: -2432090755550338912, guid: 80ad5e0c10a3b1afe62792ba8773f3af, type: 3}
+    - {fileID: -2432090755550338912, guid: 4d67a0ba4e52d4719c5e051bdeb5d06b, type: 3}
+    - {fileID: -2432090755550338912, guid: 464da19983ce48e8c35baf75dd03ac5e, type: 3}
+    - {fileID: -2432090755550338912, guid: 0466772b6cddde2a024052b46cce6962, type: 3}
+    silhouettes: {fileID: 4900000, guid: 5f2cc44418417ac7339bb8f91c075921, type: 3}
+  - name: docking_clamp
+    meshes:
+    - {fileID: -2432090755550338912, guid: 8a6f5c8f3a7268412d609eef494812be, type: 3}
+    - {fileID: -2432090755550338912, guid: a8831268d4fe4e48c98885371e270317, type: 3}
+    - {fileID: -2432090755550338912, guid: cad8a54a876f468957c5ffdd369fea07, type: 3}
+    - {fileID: -2432090755550338912, guid: 0186bc1b4590d89d650ba8f7b6588a03, type: 3}
+    silhouettes: {fileID: 4900000, guid: 0723a2735b9facd0772301a36135f81a, type: 3}
+  - name: dish_antenna
+    meshes:
+    - {fileID: -2432090755550338912, guid: dbc2c255dad6206df1dda325188755ae, type: 3}
+    - {fileID: -2432090755550338912, guid: 714e8642f94d4d5bd0d4ce20a1639fc0, type: 3}
+    - {fileID: -2432090755550338912, guid: e5a348f07aeece4367da2ab23d2f5b11, type: 3}
+    - {fileID: -2432090755550338912, guid: a7637beac3a8bc8829b268753afe9d75, type: 3}
+    silhouettes: {fileID: 4900000, guid: 10e874b461864c81ecc78e2193e67c30, type: 3}
+  - name: radiator
+    meshes:
+    - {fileID: -2432090755550338912, guid: 4ec5acd1e44d6418a2ca511a8d8bfc2d, type: 3}
+    - {fileID: -2432090755550338912, guid: 5a8455f5aaff1eab1ecebe56b4b09f9b, type: 3}
+    - {fileID: -2432090755550338912, guid: a669e6a6a3683ba9b10ae8b97817eb71, type: 3}
+    - {fileID: -2432090755550338912, guid: e133e8b15e8e22246a09296c55acafac, type: 3}
+    silhouettes: {fileID: 4900000, guid: f56cb785c312e8fa82c047527c1c5268, type: 3}
+  - name: service_grille
+    meshes:
+    - {fileID: -2432090755550338912, guid: b45deb2a6d8eaa557d1cf1c50ede1e11, type: 3}
+    - {fileID: -2432090755550338912, guid: 9c6e8828c6c85608d1d5118295755d5d, type: 3}
+    - {fileID: -2432090755550338912, guid: 8873b66cbb72307e81237d2ec0d64314, type: 3}
+    - {fileID: -2432090755550338912, guid: 1ab8ec59bad3624d954e71aab944788e, type: 3}
+    silhouettes: {fileID: 4900000, guid: 4e4f6dbe17203dc17bcda50bb8bfb829, type: 3}

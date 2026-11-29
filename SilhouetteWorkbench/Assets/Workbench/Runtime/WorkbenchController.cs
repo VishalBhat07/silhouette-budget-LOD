@@ -26,8 +26,20 @@ namespace Workbench
         public int ScreenSizeExponent => screenSizeExponent;
         public LodPolicy ActivePolicy { get => policy; set => policy = value; }
         public int TriangleBudget { get => triangleBudget; set => triangleBudget = Mathf.Max(0, value); }
+        public Camera ViewCamera { set => viewCamera = value; }
 
-        void Awake() => Initialize();
+        public void Configure(Camera camera, PartLods[] assemblies, int budget)
+        {
+            viewCamera = camera;
+            parts = assemblies;
+            TriangleBudget = budget;
+            Initialize();
+        }
+
+        void Awake()
+        {
+            if (ordered == null) Initialize();
+        }
 
         void Initialize()
         {

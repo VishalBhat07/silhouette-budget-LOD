@@ -1,5 +1,5 @@
 {
   "name": "Workbench.Demo.Play.Tests",
-  "references": ["Workbench.Demo"],
+  "references": ["Workbench.Demo", "Workbench.Lod"],
   "optionalUnityReferences": ["TestAssemblies"]
 }

@@ -71,6 +71,7 @@ namespace Workbench.Demo
             }, true, owned);
             BuildJumpEffects();
             BuildCameras();
+            BuildFlightLods();
             SetClock(0);
         }
 
@@ -162,6 +163,7 @@ namespace Workbench.Demo
             View = Mathf.Clamp(view, 0, 1);
             if (CockpitCamera != null) CockpitCamera.enabled = View == 0;
             if (ChaseCamera != null) ChaseCamera.enabled = View == 1;
+            if (FlightLods != null) FlightLods.ViewCamera = View == 0 ? CockpitCamera : ChaseCamera;
         }
 
         public void SetPlaying(bool playing) => Playing = playing;

@@ -38,6 +38,7 @@ namespace Workbench
         float[] meanErrors;
 
         public string Id => string.IsNullOrEmpty(instanceId) ? table.partId : instanceId;
+        public string FamilyId => table.partId;
         public int FinestLevel => table.referenceLevel;
         public Mesh MeshAt(int level) => meshes[level];
         public int TrianglesAt(int level) => Costs[level];
@@ -45,6 +46,14 @@ namespace Workbench
         internal Vector3 WorldCenter => transform.TransformPoint(table.referenceCenter);
         internal float WorldRadius => table.referenceRadius * Mathf.Abs(transform.lossyScale.x);
         internal bool CanRender => isActiveAndEnabled && meshRenderer.enabled;
+
+        public void Configure(string id, Mesh[] levels, TextAsset tableAsset)
+        {
+            instanceId = id;
+            meshes = levels;
+            silhouetteTable = tableAsset;
+            GetComponent<MeshFilter>().sharedMesh = levels[levels.Length - 1];
+        }
 
         internal void Initialize()
         {
