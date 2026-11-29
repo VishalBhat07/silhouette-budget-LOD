@@ -102,11 +102,18 @@ Use Gateway for the shape language of connected modules, trusses, and solar wing
 
 ### D. LOD and render sign-off
 
-- [ ] Build and verify four LODs for the managed assemblies. Record measured triangle counts and asset provenance.
-- [ ] Inspect silhouettes and clipping from both flight cameras at all landmark times.
-- [ ] Verify that the shuttle and station remain readable in shaded Play Mode renders and in the standalone player.
-- [ ] Export an arrival still, one paired cockpit/chase still from the same flight moment, a jump entry/exit pair, and a station landing still.
-- [ ] Export a fixed-pose comparison with actual triangle spend and close-ups of at least two competing assemblies.
-- [ ] Record a complete 7.5-second clip in each camera and one clip with a camera switch.
+- [x] Verify four LODs for the currently managed dock assemblies and record measured triangle counts and asset provenance in the Stage D LOD inventory.
+- [x] Complete the flight-scene requirements in Section 4. Add managed LOD ladders for the shuttle, aperture, and station hardware, verify the 32,000 / 64,000 / 112,000 caps from both camera routes, and capture bank and approach comparisons.
+- [x] Inspect silhouettes and clipping from both flight cameras at all five landmarks.
+- [x] Verify that the shuttle and station remain readable in shaded Play Mode renders and in the standalone player.
+- [x] Export the dock arrival still, matched flight views, jump entry and exit stills, and the station landing still.
+- [x] Export a fixed-pose dock comparison with actual triangle spend and close-ups of the crane and pressure vessel.
+- [x] Record 7.5-second cockpit, chase, and camera-switch clips.
+
+The dock LOD inventory and 24,000-triangle dock comparison are in `Results/orbital-study/flight-stage-d/`. Final flight evidence is in its `phase4/` subfolder. The flight inventory covers **16 managed assemblies** instantiated from six four-level mesh families authored by `Tools/generate_salvage_meshes.py`. The captured triangle ladders use the exact mesh costs checked against their baked silhouette tables at runtime.
+
+The 24 Hz sweep covered 181 poses per camera across three policies and three caps. All **3,258 decisions** were feasible. The highest coarsest-visible cost was **6,960 triangles** in the cockpit and **11,736** in chase. The full-detail ladder peaked at **91,668** in the cockpit and **153,636** in chase. The 112,000 cap never constrained the cockpit route and constrained chase at 113 poses. Counts cover the budgeted hardware visible to the frustum. Bank and approach comparisons include the full-detail reference, the three policy renders, actual spend, and matched close-ups where the policies selected different levels.
+
+The Unity editor and the standalone media capture produced identical route CSVs. The Linux build also passed the ten-landmark shaded capture in `standalone/`. The editor wrote the stills and budget sweeps before exiting during clip capture. The clips were rendered using the same scene in a disposable copy of the Linux build with the full-capture entry point. Five Unity salvage tests passed, including rover yielding and flight-cap feasibility at the sampled test poses.
 
 **First approval milestone.** Review the blockout of the cockpit approaching the aperture, the chase view banking toward it, and the landing pad with the docking arm and rover in frame. These three shots should work before the final asset and lighting pass.

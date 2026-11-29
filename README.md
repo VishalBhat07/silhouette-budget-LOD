@@ -46,6 +46,10 @@ Walk down from the observation gantry and retrieve the glowing cell on the port 
 
 The shuttle flight lasts 7.5 seconds. Press **1** for the cockpit, **2** for the chase camera, or **Space** to pause. After landing, use **E** to disembark, follow the rover to the relay, and use **E** to install the navigation core.
 
+During flight, the active camera drives the allocator for the managed shuttle, aperture, and relay hardware. The default flight cap is **64,000 selected triangles**. From the Unity editor, **Workbench → Flight → Stage D Capture** records both camera routes at 32,000, 64,000, and 112,000, exports the bank and approach comparisons, and saves frames for the three 7.5-second clips. Output goes to `Results/orbital-study/flight-stage-d/` at the repository root. Run `python3 Tools/summarize_flight_lod.py Results/orbital-study/flight-stage-d/flight-lod` for the budget summary and comparison sheets, and `python3 Tools/assemble_flight_clips.py` to export the clips. Both tools use Pillow.
+
+For shaded landmark stills from a Linux build, launch it with `-stageD-shot <absolute-output-directory>`. Add `-stageD-full` to capture the complete study and clip frames.
+
 The 32 × 48 m dock has two routes down from the arrival overlook. Use the central stairs for the shortest route to the mission or take the starboard ramp and follow the marked service apron around the tug. Guardrails and solid machinery block movement with collision geometry that remains consistent across visual LODs.
 
 The technician uses the animated [Quaternius Astronaut](https://poly.pizza/m/3hC2i0CTuO) from the [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html), released under CC0. The suit palette was adapted for the salvage crew.
