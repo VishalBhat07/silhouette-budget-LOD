@@ -1,0 +1,10 @@
+/build/
+/main.aux
+/main.bbl
+/main.blg
+/main.log
+/main.out
+/main.synctex.gz
+/missfont.log
+/data/guided-development/*/comparison.jpg
+__pycache__/

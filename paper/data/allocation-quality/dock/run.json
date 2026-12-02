@@ -1,0 +1,14 @@
+{
+    "scope": "dock",
+    "unityVersion": "6000.6.9f1",
+    "graphicsApi": "OpenGLCore",
+    "graphicsDevice": "Mesa Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+    "graphicsDriver": "OpenGL 4.6 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.4",
+    "contourSampling": "First, middle and last pose of each route; also frames 103 and 104 of flight-cut.",
+    "width": 640,
+    "height": 360,
+    "minimumReferencePixels": 16,
+    "poseCount": 72,
+    "complete": true,
+    "smoke": false
+}

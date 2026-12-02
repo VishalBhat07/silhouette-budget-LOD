@@ -1,0 +1,23 @@
+{
+    "unity": "6000.6.9f1",
+    "buildGuid": "cde9b801389b4ecbb1eac504a1c43c05",
+    "os": "Linux 7.0 Ubuntu 24.04 64bit",
+    "osRelease": "PRETTY_NAME=\"Ubuntu 24.04.4 LTS\"\nNAME=\"Ubuntu\"\nVERSION_ID=\"24.04\"\nVERSION=\"24.04.4 LTS (Noble Numbat)\"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL=\"https://www.ubuntu.com/\"\nSUPPORT_URL=\"https://help.ubuntu.com/\"\nBUG_REPORT_URL=\"https://bugs.launchpad.net/ubuntu/\"\nPRIVACY_POLICY_URL=\"https://www.ubuntu.com/legal/terms-and-policies/privacy-policy\"\nUBUNTU_CODENAME=noble\nLOGO=ubuntu-logo",
+    "cpu": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+    "gpu": "NVIDIA GeForce MX450",
+    "graphicsApi": "Vulkan",
+    "driver": "Vulkan 1.1.0 [580.712.256 (0x912c8100)]",
+    "device": "PC",
+    "powerMode": "platform=low-power,governor=powersave,EPP=power,AC=ADP0=1",
+    "powerModeAfter": "platform=low-power,governor=powersave,EPP=power,AC=ADP0=1",
+    "configSha256": "2cec1bada027be110447a4081a46c5fa1d4fcbda14ec5dc4236767871c83c1da",
+    "width": 1280,
+    "height": 720,
+    "vSync": 0,
+    "targetFrameRate": -1,
+    "qualityLevel": 0,
+    "frameTimingGuard": 8,
+    "development": false,
+    "windowed": true,
+    "frameTimingEnabled": true
+}

@@ -1,0 +1,85 @@
+\section{Implementation and Measurement Details}\label{sec:method-details}
+
+\subsection{Offline silhouette sampling}
+
+For each family $f$, sample direction $\mathbf d_j$, and level $\ell$, the table stores $e_{f,j,\ell}=D(M_{f,j,3},M_{f,j,\ell})$ using \eqref{eq:iou}. The orthographic frame is shared across levels and centered on the finest mesh bounds. Its half-width is $1.10$ times the radius of those bounds. The masks contain holes where no triangles cover a pixel, and the finest mesh has zero loss.
+
+The eight workbench families are the gear, washer, toolbox, hex nut, flanged pulley, slotted bracket, handwheel, and embossed plate. The Unity baker renders isolated binary masks at $256\times256$ with a single sample per pixel and no lighting. It checks that each reference is nonempty, all masks clear the image border, and repeating the L3 rasterization gives zero loss. It samples 32 golden-angle directions. For $j=0,\ldots,31$, set $y_j=1-2(j+0.5)/32$ and $\phi_j=j\pi(3-\sqrt{5})$. The direction is
+\begin{equation}
+\mathbf d_j=(\sqrt{1-y_j^2}\cos\phi_j,\ y_j,\ \sqrt{1-y_j^2}\sin\phi_j).
+\label{eq:directions}
+\end{equation}
+The twelve salvage families use these 32 directions plus the six signed coordinate axes. Their generator projects triangles into $256\times256$ images in the same reference frame and uses Pillow to rasterize the binary union.
+
+The table files record the ordered directions, four losses per view, reference bounds metadata, and triangle counts. The workbench baker also records source and import-dependency hashes, renderer settings, Unity version, and graphics API. The archived calibration output records the identities and hashes of the frozen tables, which are shared by all policies.
+
+\subsection{Camera queries and blend calibration}
+
+For a perspective camera with eye position $\mathbf o$, forward unit vector $\mathbf v$, near plane distance $z_{\min}$, and vertical projection element $P_{11}$ (zero-based indexing), a part with world-space center $\mathbf x_i$ and radius $r_i$ has approximate relative height
+\begin{equation}
+\begin{aligned}
+z_i&=\max\bigl(z_{\min},(\mathbf x_i-\mathbf o)\cdot\mathbf v\bigr),\\
+h_i&=\min\bigl(1,r_i|P_{11}|/z_i\bigr).
+\end{aligned}
+\label{eq:screenheight}
+\end{equation}
+The Screen Size predictor scales the fraction of reference triangles removed by $h_i^2$ as a projected-area proxy. The view-dependent predictors query the normalized vector $\mathbf o-\mathbf x_i$ rotated into the part's local orientation, denoted by $\mathbf u_i$. The all-view estimate $m_{f\ell}$ averages $e_{f,j,\ell}$ over all $N_f$ samples. The nearest index $j^*$ maximizes $\mathbf u_i\cdot\mathbf d_j$. For the three directions $\mathcal N_3(\mathbf u_i)$ with smallest angular distances $\theta_j$, the local estimate is
+\begin{equation}
+n_{f\ell}(\mathbf u_i)=
+\frac{\sum_{j\in\mathcal N_3(\mathbf u_i)}e_{f,j,\ell}/\theta_j}
+     {\sum_{j\in\mathcal N_3(\mathbf u_i)}1/\theta_j}.
+\label{eq:interpolation}
+\end{equation}
+When the closest sample is within $10^{-4}$ degrees, the estimate uses that entry directly. Ties follow bake order. The same three directions are used at every level for a given query.
+
+To fit the blend, hide direction $j$ and set $y_j=e_{f,j,\ell}$. Compute the mean $a_{-j}$ over the remaining samples and evaluate \eqref{eq:interpolation} at $\mathbf d_j$ using those same samples to obtain $n_{-j}$. With $x_j=n_{-j}-a_{-j}$, the objective is
+\begin{equation}
+\min_{0\le w\le1}\sum_{j=0}^{N_f-1}(y_j-a_{-j}-w x_j)^2.
+\label{eq:calibration}
+\end{equation}
+Differentiating the quadratic gives the unconstrained minimizer when the denominator is positive. Clipping that minimizer to $[0,1]$ yields the constrained fit. The implementation sets the coefficient to zero when the denominator is at most $10^{-12}$, including at the finest level where every sample loss is zero.
+\begin{equation}
+w_{f\ell}=\begin{cases}
+\operatorname{clip}_{[0,1]}\!\left(
+\dfrac{\sum_j x_j(y_j-a_{-j})}{\sum_j x_j^2}\right),
+ &\sum_j x_j^2>10^{-12},\\[4pt]
+0,&\text{otherwise}.
+\end{cases}
+\label{eq:weights}
+\end{equation}
+The fitted coefficient stays fixed during evaluation, when both component estimates use the full table. Calibration uses only the baked silhouettes.
+
+\subsection{Eligibility, cost, and exact-cost assignments}
+
+At pose $p$, an instance is eligible if it can render and a conservative axis-aligned box centered on its reference bounds intersects the camera frustum. The box uses the world-space bounding radius, so a fully occluded instance can remain eligible. The spend for the selected levels $\boldsymbol\ell$ is
+\begin{equation}
+C(\boldsymbol\ell,p)=\sum_{i\in\mathcal A(p)}c_{i\ell_i},
+\label{eq:spend}
+\end{equation}
+where $\mathcal A(p)$ is the eligible set and $c_{i\ell}$ is the triangle count at level $\ell$. Other geometry remains in the scene and can occlude objects in the image measurements. The predicted objective sums the losses for the chosen levels across eligible instances. Greedy selection starts from the coarsest levels at each pose. If that assignment exceeds the cap, the selector returns it with an infeasibility flag. Otherwise, it accepts only affordable positive-gain upgrades and takes at most $3|\mathcal A(p)|$ accepted steps. The scan visits instances in ascending part-ID order and then levels in ascending order, keeping the first pair on an exact score tie. It recomputes the ratios after each accepted upgrade.
+
+The workbench exact-cost control chooses the attainable sum closest to the nominal cap among sums admitting at least two complete assignments. Ties go to the smaller sum. The target is shared across policies and can lie above the nominal cap. Dynamic programming visits parts in stable ID order. For each part, it extends every reachable partial triangle sum by each of the four levels and keeps the assignment with the lowest accumulated predicted loss at each resulting sum. Equal losses favor greater detail on the earliest differing part. The comparison renders the optimal assignment for each predictor at the common target.
+
+The native Unity \texttt{LODGroup} control uses finest-to-coarsest relative-height thresholds of $(0.28,0.16,0.085,0)$ and frozen multiplier settings of $0.5$, $1.0$, and $2.0$. For each greedy outcome and pose, the comparison starts with the measured native setting closest in spend and applies the same tolerance as the main comparison.
+
+\subsection{Image metrics and paired aggregation}
+
+The perspective object-ID pass preserves depth-writing geometry and treats alpha-tested surfaces as solid meshes. For reference masks $R_i(p)$ and candidate masks $M^\pi_i(p,B)$, let $\mathcal E(p)=\{i:|R_i(p)|\ge16\}$. The pose error gives each such instance equal weight.
+\begin{equation}
+E_\pi(p,B)=\frac{1}{|\mathcal E(p)|}\sum_{i\in\mathcal E(p)}
+D\bigl(R_i(p),M^\pi_i(p,B)\bigr).
+\label{eq:pose-error}
+\end{equation}
+Poses with an empty $\mathcal E(p)$ have undefined pose error. Small nonempty reference masks and false exposures are tracked separately. A false exposure has an empty reference mask and a nonempty candidate mask. A greedy assignment is saturated if all eligible parts use the finest level, regardless of spend.
+
+Matched comparisons require a common pose and cap, feasible assignments, defined pose errors, and the following tolerance on actual triangle spend.
+\begin{equation}
+\bigl|C_{\rm before}-C_{\rm after}\bigr|
+\le 0.02\max(C_{\rm before},C_{\rm after}).
+\label{eq:matching}
+\end{equation}
+Paired gain is $100(E_{\rm before}-E_{\rm after})$ percentage points. Gains are averaged within each matched route-cap group, and each group with a match contributes equally to the scene mean. The range across groups describes route and cap variation. For the workbench development ranking diagnostic, measured ties are excluded and predicted ties receive half credit.
+
+Contour and shaded comparisons use the first, middle, and final pose of each route and the two frames around the camera cut (103 and 104). A contour pixel is a foreground pixel with a four-connected neighbor outside the mask or on the image border. For two nonempty visible masks, pool the Euclidean distance from each contour pixel center to the nearest contour pixel center in the other mask, using both directions. The per-part statistic is the nearest-rank 95th percentile in pixels. The shaded statistic is the mean absolute RGB channel difference normalized to $[0,1]$.
+
+A mesh switch is a level change for a part that is active at both successive poses. In flight, the aggregate rate divides total switches by total eligible object-intervals multiplied by $1/24$~s. To measure the image effect, render the previous and current assignments at the current pose. A part entering or leaving the active set uses the current assignment in both renders. For the resulting per-part masks $A_i$ and $M_i$, compute $\sum_i|A_i\triangle M_i|/\sum_i|A_i\cup M_i|$ over the managed parts. The reported 95th percentile includes all intervals with switches, including those where the rendered masks are identical.

@@ -1,0 +1,8 @@
+bank-chase-112000: verified feasible costs, pixel counts and 16:9 renders
+bank-chase-32000: verified feasible costs, pixel counts and 16:9 renders
+bank-cockpit-112000: verified feasible costs, pixel counts and 16:9 renders; identical levels across all three policies
+bank-cockpit-32000: verified feasible costs, pixel counts and 16:9 renders
+frame-48-chase-32000: verified feasible costs, pixel counts and 16:9 renders
+frame-54-chase-32000: verified feasible costs, pixel counts and 16:9 renders
+frame-60-chase-32000: verified feasible costs, pixel counts and 16:9 renders
+frame-66-chase-32000: verified feasible costs, pixel counts and 16:9 renders

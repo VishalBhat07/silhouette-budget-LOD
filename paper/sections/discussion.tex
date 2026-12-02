@@ -1,0 +1,47 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Why calibration can help}
+
+View Average accounts for how different meshes lose shape under simplification. Screen Size estimates how large a part appears. With average shape loss, the selector can favor a part that would lose an opening or thin feature over a similarly sized part whose outline remains stable. Table~\ref{tab:matched} shows the average gains over Screen Size across the three scene groups.
+
+The strongest case for Learned Blend comes from the combination of its advantage over the fixed blend and its smaller gain with an exact-cost solver. Together these results show that learning the weight can matter for mesh selection. The development diagnostic also illustrates the distinction between predicting error and choosing upgrades. Three Nearest estimated individual losses more accurately (1.069 versus 1.240 percentage points of mean absolute error), yet Learned Blend reduced the final rendered error by 0.017 points over 211 matched development pairs. The fit estimates individual mesh errors. The allocation must rank upgrades that compete for the same triangles.
+
+View Average remained stronger in the dock and flight. One possible contributor is occlusion. The baked estimates describe isolated parts, while cockpit framing and neighboring objects can hide shape differences in the scene. The experiment measures the resulting error but does not independently vary occlusion to determine its effect.
+
+\subsection{What the playable guide demonstrates}
+
+The playable guide offers Screen Size, View Average, and Three Nearest. The quality replay and standalone timing player also evaluate Learned Blend. The guide opens on a fixed chase view with a 32,000-triangle cap. Switching policies shows how one part can lose detail while another gains it. In the cockpit example, View Average preserves more shape than Three Nearest at the same actual spend. At the 112,000-triangle cockpit cap, all three guide policies select the full-detail meshes for the active parts and spend 91,668 triangles. The guide displays live triangle spend alongside the archived error for the measured examples.
+
+\section{Threats to Validity}
+\label{sec:limitations}
+
+\subsection{Asset and route coverage}
+
+The study evaluates existing mechanical assets and four-level ladders. Calibration is performed per mesh family using that family's baked directions, and the final evaluation changes camera trajectories while keeping the asset families. It estimates transfer to unseen poses on those assets. It cannot establish transfer to unrelated objects, deforming meshes, or new simplification ladders. Closely spaced times on a route share much of the geometry and viewing condition. Pose-level win and loss counts describe the observations; they do not provide independent samples for a significance test. Route and cap ranges describe variation over the limited registered routes. The cut remains separate because it shares poses with the main flight paths.
+
+\subsection{Actual spend and comparator support}
+
+Equal-cap outcomes show the actual behavior a user can expect when setting that limit. Spend matching improves comparability but yields a different set of poses for each pair of policies. For example, the match between Three Nearest and Learned Blend is weaker at the 64,000 flight cap, and there are only five native-versus-interpolated matches on the workbench. An estimate on one matched set cannot be added to another to recover a direct pair effect. The all-pose table, direct matched comparison, and common exact-cost control give complementary views. The exact-cost selector is evaluated on the workbench only, with the attainable costs of its particular mesh ladders.
+
+\subsection{Image measures and timing}
+
+Mask overlap measures geometric coverage and openings in the chosen perspective ID images. The view-weighted predictor uses isolated offline masks, whereas the held-out renders include scene occluders. Tiny reference masks are recorded separately, and a reference below 16 pixels contributes no primary per-object error. Different scene resolutions also affect the behavior of pixel-scale secondary metrics. RGB and contour measurements cover prescribed sentinel poses rather than all frames. Perceptual LOD research models how much detail viewers can resolve \cite{reddy1997}. A user study would be needed to determine which measured differences viewers notice and whether a particular kind of transition is distracting.
+
+Runtime measurements come from one non-development Unity player on one laptop, in a recorded power profile. The timing run covers the two workbench layouts only. It uses Vulkan on the discrete GPU, while the quality capture uses OpenGLCore on the integrated GPU. Each run holds its configuration fixed across policies, and the assignment parity check establishes that the replayed mesh choices agree. The experiments do not measure input-to-display latency or energy. A zero observed allocation count applies to the measured segment on the measured thread.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+For the tested dock and continuous flight routes, start with View Average. It had the lowest mean silhouette error pooled across the tested caps and led Learned Blend on the direct spend-matched comparisons. It also had lower selector time than the angle-based policies on the separate workbench timing run.
+
+On the tested workbench, Learned Blend gave the lowest mean silhouette error pooled across the tested caps. It improved on Three Nearest and Fixed Blend at comparable spend in all three main scene groups, and retained a smaller gain over Three Nearest at identical workbench spend. Learned Blend met the added p95 selector-time target in five of six workbench conditions. The one miss occurred in a condition where its mesh choices matched Three Nearest.
+
+This makes Learned Blend a candidate for scenes where the measured shape gain justifies the selection time. The results support a baseline choice for the tested assets and routes. A deployment should measure quality and timing in its own scenes and on its target hardware.
+
+\appendices
+\input{sections/method-details}
+
+\section{Reproduction checklist}
+
+The manuscript folder distinguishes the frozen raw captures from derived tables. The included Python analyzer takes the quality and timing subfolders under \texttt{data}. It validates route coverage, actual spend, mask counts, timing order, and agreement between the 12,960 workbench timing assignments and the quality run. The table and figure scripts regenerate the manuscript results and the supporting diagnostics from the bundled data. The results source map indexes the per-cap, timing, development, and guided-demo records. Compare the new summary CSV files to the archived results using the commands in the reproduction guide. The Linux demo build identifier and opening, saturation and handoff checks are recorded in the companion notes. The independent reproduction used the same laptop and regenerated the benchmark summaries and their companion plots.

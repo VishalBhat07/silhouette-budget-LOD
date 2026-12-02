@@ -1,0 +1,61 @@
+bank-chase-112000 ['111776', '111776', '110392']
+   ScreenSize error=2.292% parts=8 cost=111776
+   ViewAverage error=2.495% parts=8 cost=111776
+   ThreeNearest error=7.768% parts=8 cost=110392
+   1 aperture-port-coolant ['2', '2', '3'] ['11.14%', '11.14%', '0.00%'] 2396
+   3 aperture-starboard-coolant ['2', '2', '3'] ['7.20%', '7.20%', '0.00%'] 1897
+   11 shuttle-port-engine ['3', '3', '2'] ['0.00%', '0.00%', '29.88%'] 4780
+   12 shuttle-port-fin ['3', '2', '2'] ['0.00%', '0.73%', '0.73%'] 5600
+   14 shuttle-starboard-engine ['3', '3', '2'] ['0.00%', '0.00%', '30.64%'] 1864
+   15 shuttle-starboard-fin ['3', '2', '2'] ['0.00%', '0.89%', '0.89%'] 6532
+bank-chase-32000 ['31960', '31824', '31824']
+   ScreenSize error=24.733% parts=8 cost=31960
+   ViewAverage error=21.454% parts=8 cost=31824
+   ThreeNearest error=21.454% parts=8 cost=31824
+   1 aperture-port-coolant ['0', '2', '2'] ['28.82%', '11.14%', '11.14%'] 2396
+   3 aperture-starboard-coolant ['0', '2', '2'] ['24.88%', '7.20%', '7.20%'] 1897
+   11 shuttle-port-engine ['1', '0', '0'] ['42.39%', '50.78%', '50.78%'] 4780
+   12 shuttle-port-fin ['3', '2', '2'] ['0.00%', '0.73%', '0.73%'] 5600
+bank-cockpit-112000 ['91668', '91668', '91668']
+   ScreenSize error=0.000% parts=4 cost=91668
+   ViewAverage error=0.000% parts=4 cost=91668
+   ThreeNearest error=0.000% parts=4 cost=91668
+bank-cockpit-32000 ['31776', '31584', '31584']
+   ScreenSize error=4.771% parts=4 cost=31776
+   ViewAverage error=3.559% parts=4 cost=31584
+   ThreeNearest error=4.281% parts=4 cost=31584
+   1 aperture-port-coolant ['1', '2', '2'] ['0.00%', '0.00%', '0.00%'] 144
+   2 aperture-port-coupling ['3', '2', '1'] ['0.00%', '6.38%', '9.26%'] 5960
+   3 aperture-starboard-coolant ['1', '2', '2'] ['19.08%', '7.86%', '7.86%'] 2349
+frame-48-chase-32000 ['31960', '31824', '31824']
+   ScreenSize error=24.726% parts=8 cost=31960
+   ViewAverage error=21.479% parts=8 cost=31824
+   ThreeNearest error=21.479% parts=8 cost=31824
+   1 aperture-port-coolant ['0', '2', '2'] ['28.84%', '10.88%', '10.88%'] 1733
+   3 aperture-starboard-coolant ['0', '2', '2'] ['24.87%', '7.86%', '7.86%'] 1359
+   11 shuttle-port-engine ['1', '0', '0'] ['42.31%', '50.61%', '50.61%'] 4793
+   12 shuttle-port-fin ['3', '2', '2'] ['0.00%', '0.69%', '0.69%'] 5769
+frame-54-chase-32000 ['31960', '31824', '31824']
+   ScreenSize error=24.736% parts=8 cost=31960
+   ViewAverage error=21.425% parts=8 cost=31824
+   ThreeNearest error=21.425% parts=8 cost=31824
+   1 aperture-port-coolant ['0', '2', '2'] ['29.04%', '11.06%', '11.06%'] 2055
+   3 aperture-starboard-coolant ['0', '2', '2'] ['24.89%', '7.31%', '7.31%'] 1609
+   11 shuttle-port-engine ['1', '0', '0'] ['42.05%', '50.40%', '50.40%'] 4793
+   12 shuttle-port-fin ['3', '2', '2'] ['0.00%', '0.72%', '0.72%'] 5662
+frame-60-chase-32000 ['31960', '31824', '31824']
+   ScreenSize error=24.713% parts=8 cost=31960
+   ViewAverage error=21.325% parts=8 cost=31824
+   ThreeNearest error=21.325% parts=8 cost=31824
+   1 aperture-port-coolant ['0', '2', '2'] ['28.85%', '11.32%', '11.32%'] 2502
+   3 aperture-starboard-coolant ['0', '2', '2'] ['25.26%', '6.42%', '6.42%'] 1990
+   11 shuttle-port-engine ['1', '0', '0'] ['42.54%', '51.04%', '51.04%'] 4791
+   12 shuttle-port-fin ['3', '2', '2'] ['0.00%', '0.77%', '0.77%'] 5575
+frame-66-chase-32000 ['31960', '31824', '31824']
+   ScreenSize error=24.666% parts=8 cost=31960
+   ViewAverage error=21.486% parts=8 cost=31824
+   ThreeNearest error=21.486% parts=8 cost=31824
+   1 aperture-port-coolant ['0', '2', '2'] ['28.46%', '12.04%', '12.04%'] 3218
+   3 aperture-starboard-coolant ['0', '2', '2'] ['24.89%', '6.85%', '6.85%'] 2478
+   11 shuttle-port-engine ['1', '0', '0'] ['42.39%', '50.70%', '50.70%'] 4774
+   12 shuttle-port-fin ['3', '2', '2'] ['0.00%', '0.70%', '0.70%'] 5540

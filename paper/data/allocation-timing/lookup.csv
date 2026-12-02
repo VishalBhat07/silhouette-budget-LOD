@@ -1,0 +1,9 @@
+family,views,levels,baked_direction_bytes,baked_error_bytes,mean_bytes,blend_mean_bytes,learned_weight_bytes,calibration_seconds
+embossed_plate,32,4,384,512,16,32,16,0.005271
+gear,32,4,384,512,16,32,16,0.0003348
+handwheel,32,4,384,512,16,32,16,0.0002907
+hex_nut,32,4,384,512,16,32,16,0.0002866
+pulley,32,4,384,512,16,32,16,0.000277
+slotted_bracket,32,4,384,512,16,32,16,0.0002741
+toolbox,32,4,384,512,16,32,16,0.0002875
+washer,32,4,384,512,16,32,16,0.0002811

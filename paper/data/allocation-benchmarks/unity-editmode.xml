@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="30" result="Passed" total="30" passed="30" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:23:01Z" duration="2.385925">
+  <test-suite type="TestSuite" id="1000" name="SilhouetteWorkbench" fullname="SilhouetteWorkbench" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:23:01Z" duration="2.385925" total="30" passed="30" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1049" name="Workbench.Silhouettes.Tests.dll" fullname="/tmp/cgvr-phase3.jnnZGB/clean/SilhouetteWorkbench/Library/ScriptAssemblies/Workbench.Silhouettes.Tests.dll" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:23:01Z" duration="2.352895" total="30" passed="30" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="54270" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1050" name="Workbench" fullname="Workbench" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:23:01Z" duration="2.350411" total="30" passed="30" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1051" name="Tests" fullname="Workbench.Tests" runstate="Runnable" testcasecount="30" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:23:01Z" duration="2.348676" total="30" passed="30" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="1010" name="DemoStateTests" fullname="Workbench.Tests.DemoStateTests" classname="Workbench.Tests.DemoStateTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:22:59Z" duration="0.111729" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1012" name="APerformanceRunNeverStartsTheDemo" fullname="Workbench.Tests.DemoStateTests.APerformanceRunNeverStartsTheDemo" methodname="APerformanceRunNeverStartsTheDemo" classname="Workbench.Tests.DemoStateTests" runstate="Runnable" seed="1125112142" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:22:59Z" duration="0.032554" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1011" name="APolicyChangeLocksThePoseForComparison" fullname="Workbench.Tests.DemoStateTests.APolicyChangeLocksThePoseForComparison" methodname="APolicyChangeLocksThePoseForComparison" classname="Workbench.Tests.DemoStateTests" runstate="Runnable" seed="899990479" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:22:59Z" duration="0.019761" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1013" name="BudgetAndTimelineStayInRange" fullname="Workbench.Tests.DemoStateTests.BudgetAndTimelineStayInRange" methodname="BudgetAndTimelineStayInRange" classname="Workbench.Tests.DemoStateTests" runstate="Runnable" seed="177220545" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:22:59Z" duration="0.001425" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1014" name="ExactCostLodTests" fullname="Workbench.Tests.ExactCostLodTests" classname="Workbench.Tests.ExactCostLodTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:22:59Z" duration="0.045351" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1015" name="CanFindAnExactSolutionWhereGreedyLeavesSlack" fullname="Workbench.Tests.ExactCostLodTests.CanFindAnExactSolutionWhereGreedyLeavesSlack" methodname="CanFindAnExactSolutionWhereGreedyLeavesSlack" classname="Workbench.Tests.ExactCostLodTests" runstate="Runnable" seed="697086094" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:22:59Z" duration="0.013456" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1016" name="SkipsCostsWithoutCompetingAssignmentsAndPrefersLowerCostOnEqualDistance" fullname="Workbench.Tests.ExactCostLodTests.SkipsCostsWithoutCompetingAssignmentsAndPrefersLowerCostOnEqualDistance" methodname="SkipsCostsWithoutCompetingAssignmentsAndPrefersLowerCostOnEqualDistance" classname="Workbench.Tests.ExactCostLodTests" runstate="Runnable" seed="444248259" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:22:59Z" duration="0.025806" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1018" name="TiePrefersHigherLevelOnFirstPart" fullname="Workbench.Tests.ExactCostLodTests.TiePrefersHigherLevelOnFirstPart" methodname="TiePrefersHigherLevelOnFirstPart" classname="Workbench.Tests.ExactCostLodTests" runstate="Runnable" seed="1372631831" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:22:59Z" duration="0.001071" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1017" name="UnreachableTargetIsNotReportedAsAnExactMatch" fullname="Workbench.Tests.ExactCostLodTests.UnreachableTargetIsNotReportedAsAnExactMatch" methodname="UnreachableTargetIsNotReportedAsAnExactMatch" classname="Workbench.Tests.ExactCostLodTests" runstate="Runnable" seed="1396023426" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:22:59Z" duration="0.000686" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1019" name="ExpandedLayoutTests" fullname="Workbench.Tests.ExpandedLayoutTests" classname="Workbench.Tests.ExpandedLayoutTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:23:00Z" duration="0.579532" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="ParameterizedMethod" id="1022" name="SavedLayoutUsesEightSharedLaddersAndHasTheIntendedOcclusion" fullname="Workbench.Tests.ExpandedLayoutTests.SavedLayoutUsesEightSharedLaddersAndHasTheIntendedOcclusion" classname="Workbench.Tests.ExpandedLayoutTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:23:00Z" duration="0.577572" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1020" name="SavedLayoutUsesEightSharedLaddersAndHasTheIntendedOcclusion(&quot;InspectionExpanded&quot;,False)" fullname="Workbench.Tests.ExpandedLayoutTests.SavedLayoutUsesEightSharedLaddersAndHasTheIntendedOcclusion(&quot;InspectionExpanded&quot;,False)" methodname="SavedLayoutUsesEightSharedLaddersAndHasTheIntendedOcclusion" classname="Workbench.Tests.ExpandedLayoutTests" runstate="Runnable" seed="1092961276" result="Passed" start-time="2026-11-30 16:22:59Z" end-time="2026-11-30 16:23:00Z" duration="0.400216" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1021" name="SavedLayoutUsesEightSharedLaddersAndHasTheIntendedOcclusion(&quot;InspectionClutter&quot;,True)" fullname="Workbench.Tests.ExpandedLayoutTests.SavedLayoutUsesEightSharedLaddersAndHasTheIntendedOcclusion(&quot;InspectionClutter&quot;,True)" methodname="SavedLayoutUsesEightSharedLaddersAndHasTheIntendedOcclusion" classname="Workbench.Tests.ExpandedLayoutTests" runstate="Runnable" seed="796073451" result="Passed" start-time="2026-11-30 16:23:00Z" end-time="2026-11-30 16:23:00Z" duration="0.174045" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+          <test-suite type="TestFixture" id="1023" name="LodSelectorTests" fullname="Workbench.Tests.LodSelectorTests" classname="Workbench.Tests.LodSelectorTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-30 16:23:00Z" end-time="2026-11-30 16:23:00Z" duration="0.015848" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1026" name="CanSkipAWorseIntermediateLevel" fullname="Workbench.Tests.LodSelectorTests.CanSkipAWorseIntermediateLevel" methodname="CanSkipAWorseIntermediateLevel" classname="Workbench.Tests.LodSelectorTests" runstate="Runnable" seed="1638861288" result="Passed" start-time="2026-11-30 16:23:00Z" end-time="2026-11-30 16:23:00Z" duration="0.001630" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1024" name="ChoosesHighestGainPerTriangleWithoutOverspending" fullname="Workbench.Tests.LodSelectorTests.ChoosesHighestGainPerTriangleWithoutOverspending" methodname="ChoosesHighestGainPerTriangleWithoutOverspending" classname="Workbench.Tests.LodSelectorTests" runstate="Runnable" seed="1697977052" result="Passed" start-time="2026-11-30 16:23:00Z" end-time="2026-11-30 16:23:00Z" duration="0.001240" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1029" name="EmptyActiveSetIsFeasibleAtZeroCap" fullname="Workbench.Tests.LodSelectorTests.EmptyActiveSetIsFeasibleAtZeroCap" methodname="EmptyActiveSetIsFeasibleAtZeroCap" classname="Workbench.Tests.LodSelectorTests" runstate="Runnable" seed="522486808" result="Passed" start-time="2026-11-30 16:23:00Z" end-time="2026-11-30 16:23:00Z" duration="0.001077" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1027" name="EqualGainPerTrianglePrefersFirstPart" fullname="Workbench.Tests.LodSelectorTests.EqualGainPerTrianglePrefersFirstPart" methodname="EqualGainPerTrianglePrefersFirstPart" classname="Workbench.Tests.LodSelectorTests" runstate="Runnable" seed="332114112" result="Passed" start-time="2026-11-30 16:23:00Z" end-time="2026-11-30 16:23:00Z" duration="0.000997" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1028" name="ExcludesInactivePartsAndLeavesUnhelpfulBudgetUnspent" fullname="Workbench.Tests.LodSelectorTests.ExcludesInactivePartsAndLeavesUnhelpfulBudgetUnspent" methodname="ExcludesInactivePartsAndLeavesUnhelpfulBudgetUnspent" classname="Workbench.Tests.LodSelectorTests" runstate="Runnable" seed="915159729" result="Passed" start-time="2026-11-30 16:23:00Z" end-time="2026-11-30 16:23:00Z" duration="0.000987" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1025" name="FlagsImpossibleCapAndReportsCostOfCoarsestFallback" fullname="Workbench.Tests.LodSelectorTests.FlagsImpossibleCapAndReportsCostOfCoarsestFallback" methodname="FlagsImpossibleCapAndReportsCostOfCoarsestFallback" classname="Workbench.Tests.LodSelectorTests" runstate="Runnable" seed="1419820382" result="Passed" start-time="2026-11-30 16:23:00Z" end-time="2026-11-30 16:23:00Z" duration="0.001035" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1030" name="NativeLodProbeTests" fullname="Workbench.Tests.NativeLodProbeTests" classname="Workbench.Tests.NativeLodProbeTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 16:23:00Z" end-time="2026-11-30 16:23:01Z" duration="1.359596" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1031" name="NativeDrawIdentifiesFineAndCoarseMeshesAndRestoresQualitySettings" fullname="Workbench.Tests.NativeLodProbeTests.NativeDrawIdentifiesFineAndCoarseMeshesAndRestoresQualitySettings" methodname="NativeDrawIdentifiesFineAndCoarseMeshesAndRestoresQualitySettings" classname="Workbench.Tests.NativeLodProbeTests" runstate="Runnable" seed="1974285164" result="Passed" start-time="2026-11-30 16:23:00Z" end-time="2026-11-30 16:23:01Z" duration="1.322988" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1032" name="NativeProbeRecoversOccludedPartsAndRetainsCulledLevels" fullname="Workbench.Tests.NativeLodProbeTests.NativeProbeRecoversOccludedPartsAndRetainsCulledLevels" methodname="NativeProbeRecoversOccludedPartsAndRetainsCulledLevels" classname="Workbench.Tests.NativeLodProbeTests" runstate="Runnable" seed="615299677" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.034000" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1033" name="PilotReplayTests" fullname="Workbench.Tests.PilotReplayTests" classname="Workbench.Tests.PilotReplayTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.066673" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1037" name="AChangeOfObjectIdCountsAgainstBothObjects" fullname="Workbench.Tests.PilotReplayTests.AChangeOfObjectIdCountsAgainstBothObjects" methodname="AChangeOfObjectIdCountsAgainstBothObjects" classname="Workbench.Tests.PilotReplayTests" runstate="Runnable" seed="540418582" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.001949" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1038" name="PerspectiveCaptureUsesDepthForIdsAndBlackOccluders" fullname="Workbench.Tests.PilotReplayTests.PerspectiveCaptureUsesDepthForIdsAndBlackOccluders" methodname="PerspectiveCaptureUsesDepthForIdsAndBlackOccluders" classname="Workbench.Tests.PilotReplayTests" runstate="Runnable" seed="1361635749" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.013081" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1036" name="ThreeNearestReproducesTheOfflineClutterDollyDecision" fullname="Workbench.Tests.PilotReplayTests.ThreeNearestReproducesTheOfflineClutterDollyDecision" methodname="ThreeNearestReproducesTheOfflineClutterDollyDecision" classname="Workbench.Tests.PilotReplayTests" runstate="Runnable" seed="241745592" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.028223" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1034" name="ThreeNearestUsesTheStoredLossAtAnExactBakeDirection" fullname="Workbench.Tests.PilotReplayTests.ThreeNearestUsesTheStoredLossAtAnExactBakeDirection" methodname="ThreeNearestUsesTheStoredLossAtAnExactBakeDirection" classname="Workbench.Tests.PilotReplayTests" runstate="Runnable" seed="940742640" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.006391" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1035" name="ThreeNearestWeightsByInverseAngleAndUsesBakeOrderOnTies" fullname="Workbench.Tests.PilotReplayTests.ThreeNearestWeightsByInverseAngleAndUsesBakeOrderOnTies" methodname="ThreeNearestWeightsByInverseAngleAndUsesBakeOrderOnTies" classname="Workbench.Tests.PilotReplayTests" runstate="Runnable" seed="1384324329" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.002957" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1039" name="SilhouetteBakerTests" fullname="Workbench.Tests.SilhouetteBakerTests" classname="Workbench.Tests.SilhouetteBakerTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.155693" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1043" name="EmptyUnionIsNotReportedAsAPerfectMatch" fullname="Workbench.Tests.SilhouetteBakerTests.EmptyUnionIsNotReportedAsAPerfectMatch" methodname="EmptyUnionIsNotReportedAsAPerfectMatch" classname="Workbench.Tests.SilhouetteBakerTests" runstate="Runnable" seed="2020356972" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.004887" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1042" name="ExtraAndMissingPixelsBothContribute" fullname="Workbench.Tests.SilhouetteBakerTests.ExtraAndMissingPixelsBothContribute" methodname="ExtraAndMissingPixelsBothContribute" classname="Workbench.Tests.SilhouetteBakerTests" runstate="Runnable" seed="134327490" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.000918" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1040" name="IdenticalMasksHaveZeroLoss" fullname="Workbench.Tests.SilhouetteBakerTests.IdenticalMasksHaveZeroLoss" methodname="IdenticalMasksHaveZeroLoss" classname="Workbench.Tests.SilhouetteBakerTests" runstate="Runnable" seed="1573366952" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.000959" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1041" name="InteriorHoleIsCountedAsMissingForeground" fullname="Workbench.Tests.SilhouetteBakerTests.InteriorHoleIsCountedAsMissingForeground" methodname="InteriorHoleIsCountedAsMissingForeground" classname="Workbench.Tests.SilhouetteBakerTests" runstate="Runnable" seed="2050809713" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.002232" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1045" name="RenderedWasherHasAnOpenBoreAndAnUnclippedBinaryMask" fullname="Workbench.Tests.SilhouetteBakerTests.RenderedWasherHasAnOpenBoreAndAnUnclippedBinaryMask" methodname="RenderedWasherHasAnOpenBoreAndAnUnclippedBinaryMask" classname="Workbench.Tests.SilhouetteBakerTests" runstate="Runnable" seed="1283830176" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.123060" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1044" name="SampleDirectionsAreDeterministicDistinctAndNormalized" fullname="Workbench.Tests.SilhouetteBakerTests.SampleDirectionsAreDeterministicDistinctAndNormalized" methodname="SampleDirectionsAreDeterministicDistinctAndNormalized" classname="Workbench.Tests.SilhouetteBakerTests" runstate="Runnable" seed="1429328215" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.013533" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="1046" name="TemporalReplayTests" fullname="Workbench.Tests.TemporalReplayTests" classname="Workbench.Tests.TemporalReplayTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.007169" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="1048" name="AChangedIdCountsOnceAsAPixelButAffectsTwoObjectMasks" fullname="Workbench.Tests.TemporalReplayTests.AChangedIdCountsOnceAsAPixelButAffectsTwoObjectMasks" methodname="AChangedIdCountsOnceAsAPixelButAffectsTwoObjectMasks" classname="Workbench.Tests.TemporalReplayTests" runstate="Runnable" seed="74461296" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.001877" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="1047" name="IdenticalMeshesAtTheNewPoseHaveNoPopping" fullname="Workbench.Tests.TemporalReplayTests.IdenticalMeshesAtTheNewPoseHaveNoPopping" methodname="IdenticalMeshesAtTheNewPoseHaveNoPopping" classname="Workbench.Tests.TemporalReplayTests" runstate="Runnable" seed="2147468891" result="Passed" start-time="2026-11-30 16:23:01Z" end-time="2026-11-30 16:23:01Z" duration="0.001415" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[<b><color=#2EA3FF>MCP-FOR-UNITY</color></b>: [TestRunnerNoThrottle] Restored Interaction Mode after test run.
+Saving results to: /home/varun/.config/unity3d/DefaultCompany/SilhouetteWorkbench/TestResults.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,0 +1,92 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Which policy preserved more shape at the same cap?}
+
+All 14,094 selections met their triangle caps, including the separate camera-cut replay. Table~\ref{tab:equalcap} answers what happens when a developer gives each policy the same cap. For each scene, the table pairs mean error across scored poses with the average number of triangles actually used. A policy can leave part of the cap unused.
+
+\begin{table*}[!t]
+\centering
+\caption{Quality and actual spend with the same cap. Error and actual spend are pooled across the tested caps within each scene.}
+\label{tab:equalcap}
+\ResultTable{main-equal-cap}
+\par\smallskip
+\begin{minipage}{0.96\textwidth}
+\small Learned Blend had the lowest pooled error on the workbench. View Average had the lowest pooled error in the dock and main flight.
+\end{minipage}
+\end{table*}
+
+\begin{table*}[!t]
+\centering
+\caption{Silhouette error gains at comparable actual spend. Positive gains favor the second policy. Matched counts are qualifying pairs out of all equal-cap pairs.}
+\label{tab:matched}
+\ResultTable{main-matched}
+\par\smallskip
+\begin{minipage}{0.96\textwidth}
+\small Learned Blend improved on Fixed Blend and Three Nearest in all three scenes. The direct comparison with View Average favors Learned Blend on the workbench and View Average in the dock and main flight.
+\end{minipage}
+\end{table*}
+
+On the workbench, Learned Blend reduced mean error from 1.992\% with View Average to 1.475\%, with both policies averaging 6,717 triangles at the displayed precision. The dock and main flight favor View Average, with 5.237\% and 5.290\% mean error. Equal caps can hide differences in actual spend. In main flight, for example, Screen Size spent about 1,030 more triangles on average than View Average and still had higher error. Figure~\ref{fig:qualityspend} shows the trade-off at each cap so readers can see how the curves change as more triangles become available.
+
+\subsection{Did learned weights improve the allocation?}
+
+Table~\ref{tab:matched} compares choices at the same pose and cap, using pairs whose actual spends differ by at most 2\% of the larger spend. Read each row from baseline to candidate. A positive value means the candidate reduced error. The pair count shows how much of the test supports that comparison. For example, the first workbench comparison qualifies on 271 of 432 pairs.
+
+The first two rows establish the baselines. View Average improved on Screen Size in all three scenes, with the largest mean gain in the dock at 3.367 points. Three Nearest improved on View Average by 0.250 points on the workbench and increased error in the dock and main flight. That gives the learned policy a concrete problem to address. Nearby views can improve selection, but their benefit varies by scene.
+
+The next two rows show what fitting the blend adds. Learned Blend improved on both Three Nearest and the fixed 50/50 blend in all three scene groups. The gains over the fixed blend were 0.443 points on the workbench, 0.125 in the dock, and 0.053 in main flight. The last row compares the learned policy with View Average directly. Learned Blend gained 0.517 points on the workbench, while View Average led by 0.074 points in the dock and 0.252 in main flight. Each row uses its own qualifying pairs, so the direct comparison matters for deciding which policy to use.
+
+The workbench mean gain hides a mixed set of individual outcomes. Compared with Three Nearest, Learned Blend changed the selected levels on 143 of the 401 spend-matched pairs. It reduced rendered error on 63 pairs, increased it on 80, and tied on 258. The mean reduction of 0.266 percentage points measures the size of the changes and gives equal weight to each route and cap with qualifying pairs. At the 32,000-triangle cap in main flight, Learned Blend increased mean error by 0.036 percentage points relative to Three Nearest, even though its pooled mean across the tested flight caps was a gain of 0.127 points.
+
+Two checks put those effects in context. In the identical-spend workbench control, the meshes chosen using Learned Blend had 0.077 points less rendered error than those chosen using Three Nearest across 432 pairs. The gain was 0.230 points at 4,064 triangles, with no mean difference at the two higher reachable costs. On the separate camera cut, the two policies tied on 477 of 479 matched pairs and Three Nearest had lower error in the two remaining pairs. The cut is reported separately because it reuses poses from the continuous flight routes. The native Unity control matched Three Nearest within the 2\% tolerance on 5 of 432 workbench pairs. The limited overlap makes that comparison descriptive of the matched poses.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{main-quality-spend.pdf}
+\caption{Visible silhouette error versus triangles spent on the workbench, dock, and continuous flight routes. Each point is one tested cap for the indicated policy. Lower points are closer to the full-detail render.}
+\label{fig:qualityspend}
+\end{figure*}
+
+\subsection{What did the extra scoring cost?}
+
+Table~\ref{tab:timing} gives p95 selector time for each workbench layout and cap. This is the 95th-percentile time to choose the meshes, summarized across repeat runs. The number in parentheses is the difference from Directional Silhouette in the same condition. The registered target allowed an additional 100~\microseconds{}.
+
+\begin{table*}[!t]
+\centering
+\caption{Standalone workbench selector time in microseconds. Each cell shows p95 time and the change from Directional Silhouette in parentheses. Bold entries exceed the allowed increase of 100~\microseconds{}.}
+\label{tab:timing}
+\ResultTable{timing}
+\par\smallskip
+\begin{minipage}{0.96\textwidth}
+\small View Average had lower selection time than the directional policies across all six conditions. Learned Blend met the target in five conditions. Its only miss was the separated layout at 10,300 triangles.
+\end{minipage}
+\end{table*}
+
+View Average took 53.7--74.7~\microseconds{}, Three Nearest took 175.3--193.4~\microseconds{}, and Learned Blend took 164.1--201.2~\microseconds{}. At the 10,300 cap in the separated layout, Learned Blend added 104.8~\microseconds{} over Directional Silhouette and made the same mesh choices as Three Nearest. In clutter at 6,400 triangles, it added 86.5~\microseconds{} over Directional Silhouette and reduced the error relative to Three Nearest by 1.187 percentage points over 48 of 72 matched pairs. This condition improved the rendered result within the registered time limit.
+
+All 12,960 timing selections agreed with the workbench quality capture. GPU frame p95 ranged from about 1.00 to 1.03~ms across the policies on this laptop. The timing study covers the standalone workbench.
+
+\subsection{What the graphics comparisons show}
+
+The two bank-view captures illustrate how the playable guide redistributes mesh detail. The evaluation of Learned Blend comes from the final test routes in Table~\ref{tab:matched}. Both captures hold the scene and camera fixed within the comparison. The full-frame screenshots place the parts in context. The crops show the mesh differences at the same image locations. The reported error is the mean across scored parts in the pose.
+
+\paragraph{Chase view}
+At 2.45~s and a cap of 32,000 triangles, Screen Size used 31,960 triangles and selected L1 for the port engine cage and L0 for the aperture coolant assembly. View Average used 31,824 triangles and chose L0 for the cage and L2 for the coolant assembly. Figure~\ref{fig:chasealloc} shows the trade in both parts. Even with slightly fewer triangles, View Average reduced whole-pose error from 24.733\% to 21.454\% over eight scored parts. Three Nearest gave the same spend, highlighted mesh levels, and mean error as View Average in this example.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{chase-allocation.pdf}
+\caption{Chase view at 2.45~s under the 32,000-triangle cap. The top row shows the full frame for each render. Compare the engine cage in the second row and the coolant assembly in the third. View Average spends fewer triangles while assigning a finer coolant mesh and a coarser engine mesh.}
+\label{fig:chasealloc}
+\end{figure*}
+
+\paragraph{Cockpit view}
+Figure~\ref{fig:guidecrops} shows a comparison at identical spend from the cockpit. At the 32,000-triangle cap, View Average and Three Nearest each used 31,584 triangles. Three Nearest chose a coarser aperture coupling (L1 instead of L2), which changes its radial spokes. View Average gave 3.559\% mean error over four scored parts, while Three Nearest gave 4.281\%. At a cap of 112,000 in the same view, all three guide policies chose the full-detail meshes for the active parts and used 91,668 triangles. The final flight comparison in Table~\ref{tab:matched} uses separate test routes.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{cockpit-equal-spend.pdf}
+\caption{Cockpit view at 2.45~s. The top row shows the full frame. The crops below show the aperture coupling and its radial spokes. View Average and Three Nearest both spend 31,584 triangles, while View Average selects the finer coupling.}
+\label{fig:guidecrops}
+\end{figure*}

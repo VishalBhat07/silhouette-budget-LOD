@@ -1,0 +1,2 @@
+Baked 5 parts × 32 views at 256px in 5.60s. Diagnostic sheets: /tmp/cgvr-phase4-bake/Results/expanded-silhouettes
+Baked 3 parts × 32 views at 256px in 4.96s. Diagnostic sheets: /tmp/cgvr-phase4-bake/Results/pilot-silhouettes

@@ -1,0 +1,106 @@
+\section{Introduction}\label{sec:introduction}
+
+When several objects share a triangle budget, a renderer must decide which mesh upgrades will make a visible difference. Each part has several prebuilt levels of detail (LODs). Giving one part a finer mesh leaves fewer triangles for the others. The selector needs a fast estimate of how much visible shape error each upgrade will remove.
+
+Silhouette errors measured from isolated objects offer two estimates. Averaging samples across all directions gives one score per mesh level. Using the nearest sampled directions lets the score vary with the view. Nearby samples can capture angle-specific changes, but their errors can vary as the camera moves between samples. In the complete scene, other objects can also hide the shape changes measured in isolation. The open question we test is whether weights fitted to isolated silhouette errors improve the final mesh choices when several parts compete for triangles.
+
+We propose \emph{Learned Blend}. It combines the all-view average and the three-nearest-view estimate. For each mesh family and detail level, it fits a single weight by hiding each sampled direction in turn and predicting its known error from the remaining samples. We use the fitted weights at evaluation time to score upgrades. A fixed 50/50 blend tests what fitting the weight adds. The all-view average and Three Nearest test whether blending improves on either estimate alone. Screen Size and a single nearest-view lookup provide additional baselines.
+
+We evaluate the policies in \emph{Orbital Salvage}, a Unity prototype with a mechanical workbench, spacecraft dock, and scripted flight. All six policies use the same greedy selector, four mesh levels per part, and the same camera poses and caps within each condition. We compare the visible silhouettes of the selected meshes with a full-detail scene reference. We report results at equal caps and at comparable actual spend, check whether the learned policy retains a gain at identical spend on the workbench, and measure selection time in a standalone workbench player.
+
+\section{Related Work}\label{sec:related}
+
+\textbf{Budgeted selection.} Funkhouser and S\'{e}quin chose an object's detail level and rendering method from estimated visual benefit and cost under a target frame time \cite{funkhouser1993}. Ly \emph{et al.} selected one detail level per dynamic mesh in WebVR by optimizing predicted viewing quality under a shared GPU memory budget, using exact search and a greedy approximation \cite{ly2026}. Zhang \emph{et al.} selected detail in mesh hierarchies under GPU memory and transfer constraints, reusing data across frames \cite{zhang2025}. We fix the shared triangle cap and selector to isolate how the score changes mesh choices at each pose. Unity's native \texttt{LODGroup} uses per-object projected-height thresholds. We include it as a workbench engine control \cite{unitylodgroup}.
+
+\textbf{View-dependent geometry.} Progressive meshes represent geometry at successive resolutions \cite{hoppe1996}. Hoppe used projected geometric error, viewing frustum, and orientation to control local refinement \cite{hoppe1997}. Luebke and Erikson included silhouette and triangle-budget criteria in a hierarchy for real-time simplification \cite{luebke1997}. Garland and Heckbert used quadric errors to guide mesh construction \cite{garland1997}. We begin with prebuilt levels and score the benefit of upgrading a whole part while it competes with other parts for triangles.
+
+\textbf{Image-based shape measurements.} Lindstrom and Turk compared renderings from sampled views to guide mesh simplification \cite{lindstrom2000}. Gu \emph{et al.} interpolated three nearby samples to reconstruct silhouettes for rendering \cite{gu1999}. Sander \emph{et al.} extracted silhouettes from the full-detail mesh to clip the rendering of a coarser mesh \cite{sander2000}. Learned Blend uses sampled views to estimate an error for each existing mesh level. Our comparison tests whether fitting the balance between the all-view average and the nearby-view estimate preserves more visible shape in the final render under a shared cap.
+
+\section{Silhouette-Guided Allocation}\label{sec:method}
+
+\subsection{Measure silhouette error offline}\label{sec:baking}
+
+Each managed part has four prebuilt meshes. Level~0 is the coarsest and level~3 is the full-detail reference. To build the lookup table, we render each mesh level in isolation with an orthographic camera from sampled directions. A binary silhouette mask records which pixels the mesh covers. Holes remain empty in the mask. We measure the fraction of pixels on which the two masks disagree:
+\begin{equation}
+\text{Silhouette error}=
+\frac{\text{pixels in exactly one mask}}
+     {\text{pixels in either mask}}.
+\label{eq:iou}
+\end{equation}
+Both missing and extra pixels count. If the two masks together cover 100 distinct pixels and overlap on 90 of them, the silhouette error is 10\%. We use the same measure for isolated silhouettes and for the visible masks in the final scene. The workbench tables sample 32 directions per mesh family. The salvage tables sample 38. Appendix~\ref{sec:method-details} gives the sampling and fit details.
+
+\subsection{Score upgrades during selection}\label{sec:predictors}
+
+For each camera pose, the selector first finds the managed parts that can render and whose bounds intersect the camera's viewing volume. A part may still be hidden by another object. The triangle cap covers only the selected meshes for these managed parts. It is set for each test condition before the selector runs.
+
+The six policies supply different scores for each candidate level. Screen Size uses projected height squared and the proportion of reference triangles removed. The other five estimate silhouette error from the stored masks. View Average uses the mean over all sampled directions. Directional Silhouette uses the sample closest to the direction from the part to the camera. Three Nearest averages the three closest samples and gives nearer directions more influence. Fixed Blend assigns equal weight to View Average and Three Nearest. Learned Blend fits that balance separately for each mesh family and level.
+
+\subsubsection{Fitting Learned Blend}\label{sec:calibration}
+
+We hide one sampled direction at a time. The two estimates for that direction use only the remaining samples. We choose the blend weight between zero and one that minimizes squared prediction error across all the hidden directions. A weight of zero gives the all-view average. A weight of one gives Three Nearest. The fitted weight stays fixed during selection, and both estimates then use the full table. Development views and final test renders are separate from the fit.
+
+\subsection{Choose the meshes}\label{sec:allocator}
+
+All six policies use the same greedy selector. It starts each camera pose with the coarsest mesh for every eligible part. It checks each affordable upgrade, including upgrades that skip a level, and computes
+\begin{equation}
+\text{Upgrade priority}=
+\frac{\text{current score} - \text{finer mesh score}}
+     {\text{extra triangles}}.
+\label{eq:ratio}
+\end{equation}
+The selector picks the largest positive priority and repeats with the remaining triangles. Ties keep the first option in part-ID and level order. It stops when no affordable upgrade improves the score. If the coarsest assignment already exceeds the cap, it flags the pose as infeasible. This rule makes a local choice at each step. We use a separate exact-cost control to test the predictors with a different selection procedure.
+
+\subsection{Unity implementation}
+
+The editor bake records loss per sampled direction and mesh level. Instances of the same mesh family use the same table. At each camera pose, the Unity controller finds the eligible parts, computes their policy scores, and passes the scores and triangle costs to the shared selector. The controller applies the chosen meshes separately from scoring and selection. The selector makes its decision from the stored measurements and the current camera pose.
+
+The quality replay renders the choices from all six policies alongside the full-detail reference. The standalone timing player repeats the workbench selections with image capture and on-screen diagnostic displays disabled. It fits the blend weights during setup and reuses them during the measured runs. The playable guide exposes Screen Size, View Average, and Three Nearest and lets the viewer hold the camera and cap fixed while switching policies. The guide's fixed-pose examples illustrate changes in allocation. The separate benchmark provides the Learned Blend comparisons.
+
+\section{Experimental Setup}\label{sec:protocol}
+
+\subsection{Development and frozen evaluation routes}
+
+The protocol fixed the data split, camera transformations, budgets, metrics, and runtime criterion before the final captures. Calibration used only the direction tables. The development views included the original workbench and dock routes and the original cockpit and chase captures. The final routes used different camera poses on the same asset sets. Workbench development diagnostic renders changed one part at a time in an otherwise all-finest scene. They compared predicted loss with measured part loss and compared the ranking of upgrade gains per triangle. Ranking agreement omitted measured ties and assigned half credit to predicted ties. The benchmark captured all the meshes in each chosen assignment together to evaluate its scene-wide effects.
+
+The frozen test varied viewpoint within the same asset sets. The separated and clutter workbench layouts place the same eight parts with different overlap. For each layout, the high orbit, grazing, and dolly traces each used 24 equally spaced samples including both endpoints. Both yaw endpoints shifted by $37^\circ$ from the corresponding development trace, with the original radius, height, gaze target, and field of view. The three dock traces each sampled 24 positions between translated endpoints. The world-space translation was $(+0.60,+0.25,-0.40)$~m, with original gaze targets and the loaded dock state frozen. The dock and flight include repeated instances of salvage assets, with features such as radiator openings and turbine cages.
+
+Each flight run loaded a fresh scene and sampled 181 camera poses at 24~Hz, from $0$ to $7.5$~s inclusive. After setting each deterministic pose, the benchmark translated the camera relative to its rig by $(+0.12,+0.08,0)$~m in cockpit or $(-1.00,+0.65,0)$~m in chase, preserving the orientation calculated by the rig. The cut used cockpit through frame 103 and chase from frame 104. Its transforms coincide with poses on the two continuous routes, which is why its statistics are reported separately. Table~\ref{tab:protocol} summarizes the final routes and caps. The six policies produced 14,094 greedy decisions across these conditions.
+
+\begin{table*}[!t]
+\centering
+\caption{Final quality test coverage. Each pose was replayed at every listed cap for its scene. The camera-cut replay reuses poses from continuous flight.}
+\label{tab:protocol}
+\small
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrl@{}}
+\toprule
+Scene & Routes & Pose records & Render size & Triangle caps \\
+\midrule
+Workbench & Three paths in each of two layouts & 144 & $1280\times720$ & 4,064 / 6,400 / 10,300 \\
+Dock & Three translated paths & 72 & $640\times360$ & 16,000 / 24,000 / 40,000 / 64,000 \\
+Main flight & Cockpit and chase & 362 & $1600\times900$ & 32,000 / 64,000 / 112,000 \\
+Camera cut & Cockpit to chase & 181 & $1600\times900$ & 32,000 / 64,000 / 112,000 \\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{minipage}{0.96\textwidth}
+\small The 759 pose records include the separate cut replay. Main-flight means use the two continuous routes.
+\end{minipage}
+\end{table*}
+
+\subsection{Measure error in the rendered scene}
+
+For each pose, we render a full-detail reference and a scene using the selected meshes. Both renders use the same perspective camera, object positions, and surrounding geometry. An object-ID pass records which visible pixels belong to each part. Scene geometry can cover parts in both renders. Using the silhouette error above, we score each part with at least 16 visible reference pixels and average those errors with equal weight. A pose with no qualifying reference mask has no error score. We also count tiny reference masks and cases where a candidate reveals a part that the reference completely hides.
+
+We compare the policies in two ways. The equal-cap comparison reports error and actual triangles spent across the test poses at each cap. The paired comparison uses the same pose and cap and keeps feasible selections with defined errors whose actual triangle counts differ by at most 2\% of the larger count. A positive gain means the candidate reduced error. We report gains in percentage points, average pairs within each route and cap, and then give each group with eligible pairs equal weight. We report how many pairs qualified.
+
+We also run two workbench controls. The exact-cost control uses dynamic programming to choose meshes with the lowest total predicted error at the same reachable triangle count. This is a multiple-choice knapsack problem with one mesh level per part \cite{pisinger1995}. This checks whether a gain persists when actual spend is identical and the greedy rule is replaced. The Unity \texttt{LODGroup} control uses projected-height thresholds. We compare it at comparable measured spend when a qualifying pair exists. Full-detail and coarsest-mesh renders give reference points for quality and cost. We call a selection saturated when it matches the full-detail choice for every part.
+
+\subsection{Secondary image and transition measurements}
+
+We also measure outline displacement, shaded image differences, and how often meshes switch. To measure the visible effect of a switch, we render the previous and current mesh choices from the same camera pose. This keeps the camera motion out of that comparison. Appendix~\ref{sec:method-details} gives the secondary metric definitions and sampling rules.
+
+\subsection{Standalone timing}
+
+Quality rendering used Unity 6000.6.9f1 with OpenGLCore on Intel Iris Xe. A non-development player built with the same Unity version measured workbench timing at $1280\times720$ on Ubuntu 24.04, with an Intel Core i5-1135G7 and an NVIDIA GeForce MX450 using Vulkan. It ran in a window on AC power with the laptop's low-power profile, VSync disabled, and no requested frame-rate limit. The timing runner used the same workbench poses, meshes, caps, and policies with image capture and the HUD disabled. It interleaved five repeats and rotated the execution order of the layouts, caps, and policies. Each block used 60 warm-up frames before measuring its 72 pose selections. Across 36 layout-cap-policy combinations and five repeats, this yielded 12,960 measured selections.
+
+The selector interval includes eligibility, scoring, and assignment. Mesh application is timed separately. Managed allocation accounting covers the pose update, selector, and mesh application on the measured thread. Wall-frame times and asynchronous Unity CPU and GPU samples describe the player run alongside the synchronous measurements. The reported timing summaries take medians across block medians and across block p95 values. The registered runtime criterion permits up to 100~$\mu$s additional selector p95 over Directional Silhouette in the same layout and cap condition. Logical lookup sizes, family calibration time, and the repeat workbench bake characterize preprocessing and storage separately. The captured timing and quality runs archive the selected levels and actual triangle costs, making those quantities directly comparable across the two graphics configurations.

@@ -1,0 +1,57 @@
+\documentclass[nolineno]{ieeeaccess}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,array}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+\graphicspath{{figures/}}
+\renewcommand{\ttdefault}{cmtt}
+
+\newsavebox{\allocationtable}
+\newcommand{\ResultTable}[1]{%
+  \sbox{\allocationtable}{\small\setlength{\tabcolsep}{3.3pt}\input{tables/#1.tex}}%
+  \ifdim\wd\allocationtable>\linewidth
+    \resizebox{\linewidth}{!}{\usebox{\allocationtable}}%
+  \else
+    \usebox{\allocationtable}%
+  \fi}
+\newcommand{\microseconds}{\ensuremath{\mu\mathrm{s}}}
+
+\begin{document}
+\history{Research draft.}
+\doi{not assigned}
+\vol{XX}
+\year{XXXX}
+\title{Silhouette-Guided Level of Detail for Real-Time Rendering: Allocating Mesh Detail Under a Shared Triangle Budget}
+\hypersetup{pdftitle={Silhouette-Guided Level of Detail for Real-Time Rendering: Allocating Mesh Detail Under a Shared Triangle Budget}}
+\author{\uppercase{Vishal K Bhat}\authorrefmark{1}, \uppercase{Vineeth Rao}\authorrefmark{1}, \uppercase{Varun Gowda R}\authorrefmark{1}, and \uppercase{Vallabh Kulkarni}\authorrefmark{2}}
+\address[1]{Student, RV College of Engineering (RVCE), Bengaluru, India}
+\address[2]{Assistant Professor, RV College of Engineering (RVCE), Bengaluru, India}
+\markboth{Silhouette-Guided Level of Detail}{Silhouette-Guided Level of Detail}
+
+\begin{abstract}
+When several objects share a triangle budget, a renderer must estimate which mesh upgrades will make the biggest visible difference. We propose Learned Blend, a policy that combines average silhouette error across sampled views with an estimate from the three views nearest the camera direction. It fits one weight per mesh family and detail level by withholding each sampled direction in turn. The fit uses isolated silhouettes. We test whether it improves the mesh choices in a complete scene. In the Unity prototype \emph{Orbital Salvage}, all six scoring policies use the same greedy selector and mesh levels. Across 759 recorded route poses, including the camera-cut replay, all 14,094 greedy selections met their triangle caps. At comparable actual triangle spend, Learned Blend reduced visible silhouette error by 0.443, 0.125, and 0.053 percentage points relative to an equal blend on the workbench, in the dock, and in main flight, respectively. It also improved on Three Nearest in all three scene groups. View Average had lower error than Learned Blend in the dock and main flight. Learned Blend stayed within 100~\microseconds{} of additional p95 selector time over the nearest-view baseline in five of six standalone workbench conditions. These tests show where calibration improves mesh selection and where the all-view average remains preferable.
+\end{abstract}
+
+\begin{keywords}
+Computer graphics, level of detail, silhouette error, triangle budgets, view-dependent rendering, resource allocation.
+\end{keywords}
+
+\titlepgskip=-28pt
+\maketitle
+
+\input{sections/methods}
+\input{sections/results}
+\input{sections/discussion}
+
+\section*{Data and Code Availability}
+The accompanying manuscript folder contains the frozen protocol, observation CSVs, camera poses, calibration hashes, standalone timing samples, table and figure generators, and a reproduction guide. It records the reviewed Linux demo build identifier and the results of an independent reproduction on the same laptop.
+
+\section*{Acknowledgment}
+OpenAI Codex assisted with manuscript drafting, LaTeX organization, and preparation of tables, plots, and analysis scripts from the archived measurements.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\EOD
+\end{document}
