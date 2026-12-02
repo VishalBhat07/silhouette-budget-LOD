@@ -2,15 +2,37 @@
 
 A desktop Unity graphics research project on how to spend a fixed triangle budget across several objects. No VR hardware is required.
 
+The [IEEE Access-format paper](paper/README.md) includes the compiled PDF, editable LaTeX, and the underlying figures, tables, and data. The [project reproducibility guide](Reports/allocation-reproduction.md) gives the commands to regenerate the held-out benchmarks and launch the reviewed Linux demo.
+
 A large toolbox may look nearly unchanged at a lower level of detail, while a small gear can lose the teeth that distinguish it from a washer. This project asks whether a renderer should spend triangles where they preserve the most silhouette detail rather than where objects look biggest on screen.
 
-## What we'll test
+## Run the Orbital Salvage presentation demo
 
-- **Screen-size baseline:** Allocate triangles using projected object size.
-- **Silhouette-aware allocation:** Use baked silhouette error to estimate how much a finer mesh would improve the current view.
-- **View-averaged comparison:** Remove the camera-direction signal to test whether it helps beyond knowing which objects generally need more detail.
+1. Open `SilhouetteWorkbench/` in Unity **6000.6.9f1**. Install **Linux Build Support (Mono)** for that editor in Unity Hub.
+2. Choose **Workbench → Build Linux Orbital Salvage** in the editor. It creates the player under `Results/orbital-salvage/`.
+3. On a graphical Linux x86-64 desktop, launch the player from the repository root.
 
-The benchmark will replay unseen camera paths and compare silhouette error, LOD popping, and frame time. It will report both results under a shared budget cap and comparisons at exactly matched triangle counts.
+```sh
+./Results/orbital-salvage/OrbitalSalvage.x86_64 -force-glcore
+```
+
+The guide starts paused in the chase camera at 2.45 seconds under a 32,000-triangle cap. Use **Z**, **C**, and **V** for Screen Size, View Average, and Three Nearest. Press **Enter** to advance through the guide. In the replay step, use **Space** to play or pause, **[ / ]** to scrub, **1 / 2** to switch between cockpit and chase, and **− / =** to change the cap. Advance to the high-cap example to check that all three policies spend **91,668 triangles**, then enter free dock exploration.
+
+Add `--smoke-allocation-guide` to the launch command to check the opening comparison, high-cap tie, and dock handoff. The player exits after the smoke test. [Demo checkpoints](Reports/guided-allocation-demo.md)
+
+## Analyze the recorded results
+
+Use Python 3.11 or later. These commands use the evidence bundled in the repo.
+
+```sh
+make -C paper check
+python3 Tools/analyze_reliability_development.py paper/data/reliability-development
+python3 -m unittest discover -s Tools -p 'test_analyze_locked_allocation.py'
+```
+
+The first command regenerates four benchmark CSVs and verifies that **12,960 timing decisions** agree with the workbench quality capture. The second reports how well the silhouette predictors estimate error and rank upgrades on the development views. See the [paper's results source map](paper/RESULTS_SOURCES.md) to trace each figure and table, and the [reproduction guide](Reports/allocation-reproduction.md) for full capture and analysis instructions.
+
+The playable guide exposes three policies. The separate research replay and timing player evaluate all six, including Learned Blend. The [implementation guide](docs/project-implementation.md) follows that distinction from the Unity code to the paper.
 
 ## Start here
 
@@ -42,6 +64,8 @@ cd Results/orbital-salvage
 
 Keep the executable with its companion files and data folder. The player opens in a 1280 × 720 window.
 
+The standalone player opens on the guided allocation comparison. Compare **Screen Size**, **View Average** and **Three Nearest** while the pose and cap are locked. Inspect the two parts beside their full-detail references, then play or scrub the same flight. Use **Enter the free dock** when you are ready to explore. Free play also includes Directional Silhouette. Launch with `--free-orbital-salvage` to start directly in the dock. The editor opens the selected scene in Play Mode. [Demo checks](Reports/guided-allocation-demo.md)
+
 Walk down from the observation gantry and retrieve the glowing cell on the port cargo stack. Use it to cycle the cargo lift, take it back, then carry it to engineering. Installing the cell restores emergency power. Collect the navigation core, follow the service drone through the open hatch, and use **E** at the extraction and boarding prompts.
 
 The shuttle flight lasts 7.5 seconds. Press **1** for the cockpit, **2** for the chase camera, or **Space** to pause. After landing, use **E** to disembark, follow the rover to the relay, and use **E** to install the navigation core.
@@ -61,9 +85,12 @@ The technician uses the animated [Quaternius Astronaut](https://poly.pizza/m/3hC
 | Mouse wheel | Adjust follow distance |
 | E | Pick up, install, or use the nearby mission object |
 | F | Freeze or resume the comparison pose |
-| 1 / 2 / 3 | Screen size / directional silhouette / view average |
-| [ / ] | Decrease or increase the triangle cap |
+| Z / X / C / V | Screen Size / Directional Silhouette / View Average / Three Nearest |
+| − / = | Decrease or increase the triangle cap |
+| P | Cycle through the allocated parts in the comparison HUD |
 | R | Restart the mission |
+
+In the dock, **1–4** and **[ / ]** also switch policy and change the budget. In flight, **1 / 2** stay assigned to the cameras and **[ / ]** scrub the route.
 
 The allocator manages 32 placed assemblies from 12 asset families, with 13,452 triangles across their coarsest meshes and 159,484 at full detail. The scene starts with a 24,000-triangle cap for selected managed meshes in the camera frustum. The player, drone, cargo, hull cladding, architecture, and distant scenery have their own geometry. See the [asset manifest](Experiments/salvage-lod-assets.csv) for the four measured mesh costs per instance. Regenerate the meshes and tables with `python3 Tools/generate_salvage_meshes.py` and Pillow.
 
@@ -71,7 +98,7 @@ The cutaway turbines, cargo grilles, docking clamps, finned compressors, and ope
 
 For real hardware references, see the [NASA RS-25 hardware photos on page 19](https://www.nasa.gov/wp-content/uploads/2021/05/osbp_htdb_stennis_final_may19_2021.pdf) for pipes and nozzle bands, [NASA's ISS radiator study](https://ntrs.nasa.gov/api/citations/20260005820/downloads/ICES_MARVL_STARK_v3.pdf) for truss-mounted panels, and the [Voyager antenna construction photo](https://science.nasa.gov/photojournal/voyager-antenna-dish-construction-2/) for dish profile, supports, and scale.
 
-In Editor Play Mode, **Workbench → Orbital Salvage → Measure Current View** compares all three policies at the same camera pose and cap. **Measure Dock Camera Route** samples 12 poses in each of the three areas with the current world state held fixed. Both write per-object CSVs in `Results/orbital-study/`, including actual spend, selected LOD, reference and candidate pixel counts, and mask error. An empty error field means neither image contained pixels for that part. **Render Policy Comparison** saves fixed-camera shaded PNGs for all three policies and the full-detail reference, plus the selected levels and triangle counts. For a Linux standalone player use **Workbench → Build Linux Orbital Salvage**.
+In Editor Play Mode, **Workbench → Orbital Salvage → Measure Current View** compares the three policies from the original dock study at the same camera pose and cap. **Measure Dock Camera Route** samples 12 poses in each of the three areas with the current world state held fixed. Both write per-object CSVs in `Results/orbital-study/`, including actual spend, selected LOD, reference and candidate pixel counts, and mask error. An empty error field means neither image contained pixels for that part. **Render Policy Comparison** saves fixed-camera shaded PNGs for those policies and the full-detail reference, plus the selected levels and triangle counts. For a Linux standalone player use **Workbench → Build Linux Orbital Salvage**.
 
 ### Compare the runtime policies
 
