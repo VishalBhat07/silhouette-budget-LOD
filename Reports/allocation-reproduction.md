@@ -27,17 +27,17 @@ done
 
 ## Launch the reviewed demo
 
-Use the reviewed archive on a graphical Linux x86-64 desktop, or build a local player in Unity with **Workbench → Build Linux Orbital Salvage**. Keep the executable and its companion files together. The packaged build ID is `0c966ccf257749019fb4a5543123d71c`.
+On a graphical Linux x86-64 desktop, build the local player in Unity with **Workbench → Build Linux Orbital Salvage**. Keep the executable and its companion files together.
 
 ```sh
-./Results/allocation-guide-player/OrbitalSalvage.x86_64 -force-glcore
+./Results/orbital-salvage/OrbitalSalvage.x86_64 -force-glcore
 ```
 
-At the opening, press **V** to select Three Nearest. At **2.45 s** and a **32,000-triangle cap**, the port engine cage drops from L1 to L0 and the aperture coolant rises from L0 to L2. Open **Same meshes** to check that all three policies spend **91,668 triangles** and choose identical meshes at the **112,000 cap**, then select **Enter the free dock**.
+Open **Run Comparison → Shuttle Sequence**. At **2.45 s** and a **32,000-triangle cap**, press **V** to see Three Nearest move the port engine cage from L1 to L0 and the aperture coolant from L0 to L2 relative to Screen Size. Press **B** to see Learned Blend. In **Same meshes**, all four policies spend **91,668 triangles** at the **112,000 cap**. Choose **Dock Sequence** from the picker to compare the crane and fans at a second fixed view. Select **Play the Game** from the main menu to explore the dock.
 
 [Demo checks](guided-allocation-demo.md)
 
-For an automated check on a graphical desktop, add `--smoke-allocation-guide` to the launch command. The player verifies the opening, tie and dock handoff, then exits. See the [guided capture verification](../paper/data/guided-development/verification.txt).
+For an automated check on a graphical desktop, add `--smoke-allocation-guide` to the launch command. The player verifies the shuttle opening, Learned Blend selection, high-cap tie, and handoff to gameplay, then exits. See the [guided capture verification](../paper/data/guided-development/verification.txt).
 
 ## Read the evidence
 
