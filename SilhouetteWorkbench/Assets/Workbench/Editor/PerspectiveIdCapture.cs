@@ -26,13 +26,21 @@ namespace Workbench
             material = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             target = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32,
                 RenderTextureReadWrite.Linear, 1);
-            readback = new Texture2D(width, height, TextureFormat.RGBA32, false, true);
+            readback = new Texture2D(width, height, TextureFormat.RGBA32, false, true)
+                { hideFlags = HideFlags.HideAndDontSave };
         }
 
         // Object IDs are red-channel bytes. ID 0 is background or an unmeasured depth-writing occluder.
         public byte[] Capture(Camera camera, Mesh[] meshes, Matrix4x4[] transforms, byte[] ids)
         {
-            if (meshes.Length != transforms.Length || meshes.Length != ids.Length)
+            var pixels = new byte[width * height];
+            Capture(camera, meshes, transforms, ids, pixels);
+            return pixels;
+        }
+
+        internal void Capture(Camera camera, Mesh[] meshes, Matrix4x4[] transforms, byte[] ids, byte[] pixels)
+        {
+            if (meshes.Length != transforms.Length || meshes.Length != ids.Length || pixels.Length != width * height)
                 throw new ArgumentException("Each mesh needs one transform and one ID.");
             var viewProjection = GL.GetGPUProjectionMatrix(camera.projectionMatrix, true) * camera.worldToCameraMatrix;
             var previous = RenderTexture.active;
@@ -54,7 +62,6 @@ namespace Workbench
                 RenderTexture.active = target;
                 readback.ReadPixels(new Rect(0, 0, width, height), 0, 0, false);
                 var colors = readback.GetRawTextureData<Color32>();
-                var pixels = new byte[width * height];
                 for (var i = 0; i < pixels.Length; i++)
                 {
                     var color = colors[i];
@@ -62,7 +69,6 @@ namespace Workbench
                         throw new InvalidOperationException($"Invalid ID pixel at {i}: {color}.");
                     pixels[i] = color.r;
                 }
-                return pixels;
             }
             finally
             {

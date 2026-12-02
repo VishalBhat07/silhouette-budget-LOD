@@ -302,7 +302,7 @@ namespace Workbench
                 {
                     output.WriteLine("policy,cap,spent,feasible,part,level,triangles");
                     bounds.WriteLine("part,min_x,max_x,min_y,max_y");
-                    foreach (LodPolicy policy in Enum.GetValues(typeof(LodPolicy)))
+                    foreach (var policy in PilotReplay.BaselinePolicies)
                     {
                         var decision = controller.SelectForPose(camera, policy, ComparisonBudget, levels);
                         for (var i = 0; i < parts.Count; i++)

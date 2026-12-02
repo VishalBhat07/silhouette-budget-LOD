@@ -103,7 +103,7 @@ namespace Workbench
             }
         }
 
-        public int[] ReadLevels(Camera source)
+        public int[] ReadLevels(Camera source, bool recoverOccluded = false)
         {
             camera.transform.SetPositionAndRotation(source.transform.position, source.transform.rotation);
             camera.fieldOfView = source.fieldOfView;
@@ -118,6 +118,33 @@ namespace Workbench
             try
             {
                 QualitySettings.SetLODSettings(1f, 0, false);
+                var selected = RenderLevels();
+                if (Array.IndexOf(selected, -1) < 0) return selected;
+                if (!recoverOccluded)
+                    throw new InvalidOperationException("A pilot part could not be observed in the native pass.");
+
+                // A nearer part can hide a probe ID. Draw each missing part alone to
+                // distinguish occlusion from culling without guessing a Unity threshold.
+                for (int part = 0; part < selected.Length; part++)
+                {
+                    if (selected[part] >= 0) continue;
+                    for (int other = 0; other < groups.Count; other++)
+                        groups[other].gameObject.SetActive(other == part);
+                    selected[part] = RenderLevels()[part];
+                }
+                return selected;
+            }
+            finally
+            {
+                if (recoverOccluded)
+                    foreach (var group in groups)
+                        if (!group.gameObject.activeSelf) group.gameObject.SetActive(true);
+                RenderTexture.active = previousTarget;
+                QualitySettings.SetLODSettings(bias, maxLevel, false);
+            }
+
+            int[] RenderLevels()
+            {
                 RenderPipeline.SubmitRenderRequest(camera, request);
                 RenderTexture.active = target;
                 readback.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
@@ -135,14 +162,7 @@ namespace Workbench
                         throw new InvalidOperationException($"More than one LOD was drawn for part {id.part}.");
                     selected[id.part] = id.level;
                 }
-                if (Array.IndexOf(selected, -1) >= 0)
-                    throw new InvalidOperationException("A pilot part could not be observed in the native pass.");
                 return selected;
-            }
-            finally
-            {
-                RenderTexture.active = previousTarget;
-                QualitySettings.SetLODSettings(bias, maxLevel, false);
             }
         }
 

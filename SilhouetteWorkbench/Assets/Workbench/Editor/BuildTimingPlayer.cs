@@ -56,16 +56,33 @@ namespace Workbench
         [MenuItem("Workbench/Build macOS Interactive Demo")]
         public static void BuildDemo() => BuildPlayer("demo", "SilhouetteWorkbench.app", false);
 
-        static void BuildPlayer(string destination, string product, bool timing)
+        [MenuItem("Workbench/Build Locked Linux Timing Player")]
+        public static void BuildLockedLinux() =>
+            BuildPlayer("locked-timing-player", "SilhouetteTiming.x86_64", true, BuildTarget.StandaloneLinux64);
+
+        static void BuildPlayer(string destination, string product, bool timing, BuildTarget target = BuildTarget.StandaloneOSX)
         {
             var root = Directory.GetParent(Application.dataPath).Parent.FullName;
             var folder = Path.Combine(root, "Results", destination);
             Directory.CreateDirectory(folder);
             var oldStats = PlayerSettings.enableFrameTimingStats;
+            var oldWidth = PlayerSettings.defaultScreenWidth;
+            var oldHeight = PlayerSettings.defaultScreenHeight;
+            var oldNativeResolution = PlayerSettings.defaultIsNativeResolution;
+            var oldScreenMode = PlayerSettings.fullScreenMode;
+            var oldResizable = PlayerSettings.resizableWindow;
             BuildReport report;
             try
             {
                 PlayerSettings.enableFrameTimingStats = timing;
+                if (target == BuildTarget.StandaloneLinux64)
+                {
+                    PlayerSettings.defaultScreenWidth = 1280;
+                    PlayerSettings.defaultScreenHeight = 720;
+                    PlayerSettings.defaultIsNativeResolution = false;
+                    PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+                    PlayerSettings.resizableWindow = false;
+                }
                 report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = new[]
@@ -73,7 +90,7 @@ namespace Workbench
                         "Assets/Workbench/Scenes/InspectionExpanded.unity",
                         "Assets/Workbench/Scenes/InspectionClutter.unity"
                     },
-                    target = BuildTarget.StandaloneOSX,
+                    target = target,
                     options = BuildOptions.None,
                     locationPathName = Path.Combine(folder, product)
                 });
@@ -81,6 +98,11 @@ namespace Workbench
             finally
             {
                 PlayerSettings.enableFrameTimingStats = oldStats;
+                PlayerSettings.defaultScreenWidth = oldWidth;
+                PlayerSettings.defaultScreenHeight = oldHeight;
+                PlayerSettings.defaultIsNativeResolution = oldNativeResolution;
+                PlayerSettings.fullScreenMode = oldScreenMode;
+                PlayerSettings.resizableWindow = oldResizable;
             }
             if (report.summary.result != BuildResult.Succeeded)
                 throw new InvalidOperationException($"Standalone build: {report.summary.result}.");

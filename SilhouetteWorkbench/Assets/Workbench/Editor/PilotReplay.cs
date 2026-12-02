@@ -15,6 +15,9 @@ namespace Workbench
         const string ScenePath = "Assets/Workbench/Scenes/Inspection.unity";
         const string ExpandedScene = "Assets/Workbench/Scenes/InspectionExpanded.unity";
         const string ClutterScene = "Assets/Workbench/Scenes/InspectionClutter.unity";
+        // Keep archived replay formats stable as playable policies are added.
+        internal static readonly LodPolicy[] BaselinePolicies =
+            { LodPolicy.ScreenSize, LodPolicy.Silhouette, LodPolicy.ViewAverage };
         enum ReplayKind { Greedy, Exact, Native }
 
         [Serializable]
@@ -76,7 +79,16 @@ namespace Workbench
             }
         }
 
-        static void Run(ReplayKind kind, bool expanded = false)
+        public static void RunReliabilityDevelopment()
+        {
+            foreach (var path in new[] { ExpandedScene, ClutterScene })
+            {
+                EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                Run(ReplayKind.Greedy, expanded: true, reliability: true);
+            }
+        }
+
+        static void Run(ReplayKind kind, bool expanded = false, bool reliability = false)
         {
             var exact = kind == ReplayKind.Exact;
             var native = kind == ReplayKind.Native;
@@ -106,6 +118,7 @@ namespace Workbench
                 .Distinct().ToArray();
             var scoreBuffer = costs.Select(row => new float[row.Length]).ToArray();
             var visibility = new bool[parts.Count];
+            var study = reliability ? new ReliabilityReplay(parts) : null;
             var nativeText = native ? File.ReadAllText(Path.Combine(root, "Experiments/pilot-native-lod-config.json")) : null;
             var nativeConfig = native ? JsonUtility.FromJson<NativeConfig>(nativeText) : null;
             using var nativeProbe = native ? new NativeLodProbe(config.width, config.height) : null;
@@ -143,7 +156,6 @@ namespace Workbench
                 "reference_pixels,candidate_pixels,intersection_pixels,union_pixels,nearest_bake_angle_deg\n");
             var poses = new StringBuilder("trace,frame,px,py,pz,qx,qy,qz,qw,vertical_fov_deg\n");
             var levels = new int[parts.Count];
-            var policies = (LodPolicy[])Enum.GetValues(typeof(LodPolicy));
             using var capture = new PerspectiveIdCapture(config.width, config.height);
             var cameraObject = new GameObject("Pilot replay camera") { hideFlags = HideFlags.HideAndDontSave };
             try
@@ -170,6 +182,21 @@ namespace Workbench
                     for (var part = 0; part < parts.Count; part++)
                         meshes[part] = parts[part].MeshAt(parts[part].FinestLevel);
                     var reference = capture.Capture(camera, meshes, transforms, ids);
+                    if (study != null)
+                    {
+                        study.ScorePose(camera, trace.id, frame, capture, reference, meshes, transforms, ids,
+                            config.minimumReferencePixels);
+                        controller.ScorePose(camera, LodPolicy.ViewAverage, scoreBuffer, visibility);
+                        foreach (var cap in effectiveCaps)
+                        for (var method = 0; method < ReliabilityReplay.Methods.Length; method++)
+                        {
+                            var decision = LodSelector.Select(costs, study.Scores[method], visibility, cap, levels);
+                            if (!decision.Feasible || levels.Any(level => level < 0))
+                                throw new InvalidOperationException($"Invalid development decision at {trace.id}/{frame}.");
+                            AppendMeasurement(levels, cap.ToString(CultureInfo.InvariantCulture),
+                                ReliabilityReplay.Methods[method], decision.Spent);
+                        }
+                    }
                     if (native)
                     {
                         foreach (var scale in nativeConfig.multipliers)
@@ -182,7 +209,7 @@ namespace Workbench
                     }
                     else
                         foreach (var cap in effectiveCaps)
-                        foreach (var policy in policies)
+                        foreach (var policy in BaselinePolicies)
                         {
                             int spent;
                             if (exact)
@@ -230,11 +257,12 @@ namespace Workbench
                 UnityEngine.Object.DestroyImmediate(cameraObject);
             }
 
-            var folder = expanded
+            var folder = reliability ? Path.Combine(root, "Results", "reliability-development", layout) : expanded
                 ? Path.Combine(root, "Results", "expanded-replay", layout, exact ? "exact" : "greedy")
                 : Path.Combine(root, "Results", native ? "pilot-native-replay" : exact ? "pilot-exact-replay" : "pilot-replay");
             Directory.CreateDirectory(folder);
             File.WriteAllText(Path.Combine(folder, "observations.csv"), observations.ToString());
+            study?.Write(folder);
             File.WriteAllText(Path.Combine(folder, "poses.csv"), poses.ToString());
             File.WriteAllText(Path.Combine(folder, "config.json"), configText);
             if (native) File.WriteAllText(Path.Combine(folder, "native-config.json"), nativeText);

@@ -39,5 +39,32 @@ namespace Workbench.Tests
                 UnityEngine.Object.DestroyImmediate(source);
             }
         }
+
+        [Test]
+        public void NativeProbeRecoversOccludedPartsAndRetainsCulledLevels()
+        {
+            var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var source = new GameObject("Native occlusion test camera");
+            try
+            {
+                var cube = box.GetComponent<MeshFilter>().sharedMesh;
+                var camera = source.AddComponent<Camera>();
+                camera.enabled = false;
+                camera.aspect = 1;
+                using var probe = new NativeLodProbe(128, 128);
+                probe.AddPart(new[] { cube, cube }, new Vector3(0, 0, 2), Quaternion.identity, Vector3.one);
+                probe.AddPart(new[] { cube, cube }, new Vector3(0, 0, 6), Quaternion.identity, Vector3.one);
+                probe.AddPart(new[] { cube, cube }, new Vector3(20, 0, 6), Quaternion.identity, Vector3.one);
+                probe.SetThresholds(new[] { .3f, 0f });
+
+                Assert.That(probe.ReadLevels(camera, recoverOccluded: true), Is.EqualTo(new[] { 1, 0, -1 }));
+                Assert.That(probe.ReadLevels(camera, recoverOccluded: true), Is.EqualTo(new[] { 1, 0, -1 }));
+            }
+            finally
+            {
+                Object.DestroyImmediate(box);
+                Object.DestroyImmediate(source);
+            }
+        }
     }
 }

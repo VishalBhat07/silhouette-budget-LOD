@@ -45,7 +45,7 @@ namespace Workbench
                 var camera = cameraObject.AddComponent<Camera>();
                 camera.enabled = false;
                 config.Configure(camera);
-                foreach (LodPolicy policy in Enum.GetValues(typeof(LodPolicy)))
+                foreach (var policy in PilotReplay.BaselinePolicies)
                 foreach (var trace in config.traces)
                 for (var frame = 0; frame < config.framesPerTrace; frame++)
                 {

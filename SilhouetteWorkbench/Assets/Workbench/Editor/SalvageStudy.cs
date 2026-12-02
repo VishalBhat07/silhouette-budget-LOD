@@ -44,7 +44,7 @@ namespace Workbench
                 camera.targetTexture = target;
                 using var output = new StreamWriter(Path.Combine(directory, "selection.csv"));
                 output.WriteLine("policy,cap,triangles,feasible,part,level");
-                foreach (LodPolicy policy in Enum.GetValues(typeof(LodPolicy)))
+                foreach (var policy in PilotReplay.BaselinePolicies)
                 {
                     var decision = controller.SelectForPose(camera, policy, controller.TriangleBudget, levels);
                     for (int i = 0; i < parts.Count; i++)
@@ -80,7 +80,7 @@ namespace Workbench
 
         // Each route segment has a fixed gaze target. All policies see identical geometry,
         // including the current NPC, cargo and hatch state, throughout a synchronous capture.
-        static readonly (Vector3 start, Vector3 end, Vector3 target)[] Segments =
+        internal static readonly (Vector3 start, Vector3 end, Vector3 target)[] Segments =
         {
             (new Vector3(-4, 4, -10), new Vector3(4, 4, -8), new Vector3(1, 4, 10)),
             (new Vector3(-3, 1.7f, 7), new Vector3(-3, 1.7f, 12), new Vector3(-2.8f, 1.9f, 14.4f)),
@@ -147,7 +147,7 @@ namespace Workbench
                 {
                     for (int i = 0; i < parts.Count; i++) meshes[indices[i]] = parts[i].MeshAt(parts[i].FinestLevel);
                     var reference = capture.Capture(camera, meshes, transforms, ids);
-                    foreach (LodPolicy policy in Enum.GetValues(typeof(LodPolicy)))
+                    foreach (var policy in PilotReplay.BaselinePolicies)
                     {
                         var decision = controller.SelectForPose(camera, policy, controller.TriangleBudget, levels);
                         for (int i = 0; i < parts.Count; i++)
