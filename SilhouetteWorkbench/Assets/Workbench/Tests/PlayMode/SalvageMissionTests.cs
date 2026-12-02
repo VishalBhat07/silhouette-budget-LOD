@@ -12,6 +12,38 @@ namespace Workbench.Tests
     public class SalvageMissionTests
     {
         [UnityTest]
+        public IEnumerator PausedFlightSelectionReadoutMatchesTheRenderedMeshes()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/Workbench/Scenes/ShuttleFlight.unity", new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var flight = Object.FindAnyObjectByType<SalvageFlight>();
+            flight.SetPlaying(false);
+            flight.SetView(1);
+            flight.SetClock(2.45f);
+            var controller = flight.FlightLods;
+            controller.TriangleBudget = 32000;
+            foreach (var policy in new[] { LodPolicy.ScreenSize, LodPolicy.ThreeNearest })
+            {
+                controller.ActivePolicy = policy;
+                yield return null;
+                controller.CompareAtCurrentPose();
+                var spend = 0;
+                for (var i = 0; i < controller.PartCount; i++)
+                {
+                    var (part, level) = controller.CurrentSelectionAt(i);
+                    if (level < 0) continue;
+                    Assert.That(part.GetComponent<MeshFilter>().sharedMesh, Is.SameAs(part.MeshAt(level)), part.Id);
+                    spend += part.TrianglesAt(level);
+                }
+                Assert.That(spend, Is.GreaterThan(0));
+                Assert.That(spend, Is.EqualTo(controller.CurrentDecision.Spent));
+                Assert.That(flight.Clock, Is.EqualTo(2.45f));
+                Assert.That(flight.View, Is.EqualTo(1));
+            }
+        }
+
+        [UnityTest]
         public IEnumerator FlightHardwareHasFourMeasuredLevelsAndFitsEveryPilotCap()
         {
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(

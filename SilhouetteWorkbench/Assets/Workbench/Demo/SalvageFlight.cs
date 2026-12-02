@@ -32,6 +32,7 @@ namespace Workbench.Demo
         Vector3 chasePosition;
         bool chaseSnapped;
         BerthRig departureBerth;
+        SalvageComparison comparison;
 
         struct FlightPose
         {
@@ -72,6 +73,7 @@ namespace Workbench.Demo
             BuildJumpEffects();
             BuildCameras();
             BuildFlightLods();
+            comparison = new SalvageComparison(FlightLods);
             SetClock(0);
         }
 
@@ -177,7 +179,9 @@ namespace Workbench.Demo
 
         void Update()
         {
+            if (AllocationGuide.Active) return;
             var keys = Keyboard.current;
+            comparison.ReadInput(keys);
             if (RelayPlayer != null)
             {
                 UpdateRelay(keys, Time.deltaTime);
@@ -303,7 +307,7 @@ namespace Workbench.Demo
 
         void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint) return;
+            if (AllocationGuide.Active || Event.current.type != EventType.Repaint) return;
             if (body == null)
             {
                 body = Style(15, Color.white);
@@ -316,6 +320,7 @@ namespace Workbench.Demo
             var previous = GUI.matrix;
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
             var panel = new Color(.026f, .06f, .078f, .94f);
+            comparison.Draw(width, panel, body, small);
             if (RelayPlayer != null)
             {
                 RelayHud(width, height, panel);

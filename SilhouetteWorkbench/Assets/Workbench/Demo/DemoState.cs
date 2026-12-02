@@ -23,7 +23,8 @@ namespace Workbench.Demo
 
         public static bool ShouldStart(string scene, string[] args) =>
             (scene == "InspectionExpanded" || scene == "InspectionClutter") &&
-            Array.IndexOf(args, "--workbench-timing") < 0;
+            Array.IndexOf(args, "--workbench-timing") < 0 &&
+            Array.IndexOf(args, LockedStandaloneTiming.Flag) < 0;
 
         public void ChoosePolicy(LodPolicy policy)
         {

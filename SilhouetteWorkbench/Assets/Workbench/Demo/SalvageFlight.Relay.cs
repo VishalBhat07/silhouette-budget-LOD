@@ -262,8 +262,9 @@ namespace Workbench.Demo
                 var position = ChaseCamera.WorldToViewportPoint(goal);
                 var x = Mathf.Clamp(position.z < 0 ? 1 - position.x : position.x, .085f, .915f) * width;
                 var y = Mathf.Clamp(1 - position.y, .19f, .78f) * height;
-                Panel(new Rect(x - 26, y - 12, 52, 25), panel);
-                GUI.Label(new Rect(x - 19, y - 11, 46, 21),
+                var marker = comparison.PlaceMarker(new Rect(x - 26, y - 12, 52, 25), width);
+                Panel(marker, panel);
+                GUI.Label(new Rect(marker.x + 7, marker.y + 1, 46, 21),
                     $"{Vector3.Distance(RelayPlayer.transform.position, goal):0} m", small);
             }
 

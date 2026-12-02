@@ -45,7 +45,6 @@ namespace Workbench.Demo
         };
 
         Camera view;
-        WorkbenchController allocation;
         SalvageDock dock;
         Transform cargo, liftSocket, socket, cradle, hatch, droneHome, drone, cell, core, body;
         SalvageTechnician technician;
@@ -54,7 +53,7 @@ namespace Workbench.Demo
         float yaw, pitch, verticalSpeed, clock;
         float cameraArm, cameraZoom, measuredSpeed;
         Vector3 planarVelocity;
-        int budgetStep;
+        SalvageComparison comparison;
         Vector3 spawn, dronePosition;
         Quaternion arrivalHeading;
         GUIStyle bodyText, heading, small;
@@ -64,9 +63,9 @@ namespace Workbench.Demo
             view = GetComponent<Camera>();
             view.nearClipPlane = .12f;
             tint = new MaterialPropertyBlock();
-            allocation = FindAnyObjectByType<WorkbenchController>();
+            var allocation = FindAnyObjectByType<WorkbenchController>();
             dock = GetComponent<SalvageDock>();
-            budgetStep = allocation == null ? 200 : Mathf.Max(100, Mathf.RoundToInt(allocation.TriangleBudget / 1600f) * 100);
+            if (allocation != null) comparison = new SalvageComparison(allocation, dockShortcuts: true);
             cargo = GameObject.Find("Power Cell Pickup Placeholder").transform;
             socket = GameObject.Find("Engine Socket Placeholder").transform;
             droneHome = GameObject.Find("Service Drone Placeholder").transform;
@@ -254,19 +253,13 @@ namespace Workbench.Demo
 
         void Update()
         {
+            if (AllocationGuide.Active) return;
             var keys = Keyboard.current;
             if (keys != null)
             {
                 if (keys.rKey.wasPressedThisFrame) { RestartMission(); return; }
                 if (keys.fKey.wasPressedThisFrame) SetFrozen(!IsFrozen);
-                if (allocation != null)
-                {
-                    if (keys.digit1Key.wasPressedThisFrame) allocation.ActivePolicy = LodPolicy.ScreenSize;
-                    if (keys.digit2Key.wasPressedThisFrame) allocation.ActivePolicy = LodPolicy.Silhouette;
-                    if (keys.digit3Key.wasPressedThisFrame) allocation.ActivePolicy = LodPolicy.ViewAverage;
-                    if (keys.leftBracketKey.wasPressedThisFrame) allocation.TriangleBudget -= budgetStep;
-                    if (keys.rightBracketKey.wasPressedThisFrame) allocation.TriangleBudget += budgetStep;
-                }
+                comparison?.ReadInput(keys);
             }
             if (IsFrozen) return;
             float dt = Time.deltaTime;
@@ -395,7 +388,7 @@ namespace Workbench.Demo
 
         void OnGUI()
         {
-            if (Event.current.type != EventType.Repaint || Player == null) return;
+            if (AllocationGuide.Active || Event.current.type != EventType.Repaint || Player == null) return;
             if (bodyText == null)
             {
                 bodyText = LabelStyle(15, Color.white);
@@ -415,20 +408,6 @@ namespace Workbench.Demo
             GUI.Label(new Rect(37, 47, 368, 32), Objectives[stage], heading);
             GUI.Label(new Rect(37, 81, 369, 23), Calls[stage], bodyText);
 
-            if (allocation != null)
-            {
-                float x = width - 245;
-                Panel(new Rect(x, 20, 225, 118), panel);
-                GUI.Label(new Rect(x + 15, 28, 200, 18), IsFrozen ? "LOD MONITOR   /   FROZEN" : "LOD MONITOR   /   LIVE", small);
-                string policy = allocation.ActivePolicy == LodPolicy.ScreenSize ? "Screen size" :
-                    allocation.ActivePolicy == LodPolicy.Silhouette ? "Directional silhouette" : "View averaged";
-                GUI.Label(new Rect(x + 15, 49, 205, 28), policy, bodyText);
-                var decision = allocation.CurrentDecision;
-                string label = decision.Feasible ? "tri" : "tri  •  over cap";
-                GUI.Label(new Rect(x + 15, 77, 207, 21), $"{decision.Spent:N0} / {allocation.TriangleBudget:N0} {label}", small);
-                GUI.Label(new Rect(x + 15, 103, 207, 22), $"[ / ]   Adjust cap by {budgetStep:N0}", bodyText);
-            }
-
             {
                 var screen = view.WorldToViewportPoint(Target.position + Vector3.up * .45f);
                 var bearing = new Vector2(screen.x - .5f, .5f - screen.y);
@@ -437,11 +416,14 @@ namespace Workbench.Demo
                 float y = Mathf.Clamp((.5f + bearing.y) * height, 151, height - 130);
                 if (screen.z < 0 && Mathf.Abs(bearing.x) < .49f)
                     x = bearing.x < 0 ? 42 : width - 42;
-                Panel(new Rect(x - 33, y - 12, 66, 24), panel);
-                GUI.Label(new Rect(x - 25, y - 11, 60, 23), $"{TargetDistance():0} m", small);
+                var marker = new Rect(x - 33, y - 12, 66, 24);
+                marker = comparison?.PlaceMarker(marker, width) ?? marker;
+                Panel(marker, panel);
+                GUI.Label(new Rect(marker.x + 8, marker.y + 1, 60, 23), $"{TargetDistance():0} m", small);
             }
+            comparison?.Draw(width, panel, bodyText, small);
 
-            string prompt = IsFrozen ? "Pose frozen   •   1 / 2 / 3 compare policies   •   F resume" :
+            string prompt = IsFrozen ? "Pose frozen   •   F resume" :
                 (Phase == SalvagePhase.RetrieveCell && !dock.LiftOpen ? "Freight lift cycling" :
                     InReach ? Actions[stage] : null);
             if (prompt != null)
@@ -452,7 +434,7 @@ namespace Workbench.Demo
                 GUI.Label(new Rect(x + 16, height - 95, size - 32, 35), prompt, bodyText);
             }
 
-            const string help = "WASD  Move   Shift  Run   RMB  Orbit   Wheel  Zoom   E  Interact   F  Freeze   1–3  Policy   R  Restart";
+            const string help = "WASD  Move   Shift  Run   RMB  Orbit   Wheel  Zoom   E  Interact   F  Freeze   R  Restart";
             float length = bodyText.CalcSize(new GUIContent(help)).x + 28;
             Panel(new Rect((width - length) / 2, height - 43, length, 31), panel);
             GUI.Label(new Rect((width - length) / 2 + 14, height - 43, length, 31), help, bodyText);

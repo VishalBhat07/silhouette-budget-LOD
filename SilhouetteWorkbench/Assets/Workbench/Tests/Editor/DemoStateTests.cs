@@ -22,6 +22,7 @@ namespace Workbench.Tests
         public void APerformanceRunNeverStartsTheDemo()
         {
             Assert.That(DemoState.ShouldStart("InspectionExpanded", new[] { "--workbench-timing", "some-path" }), Is.False);
+            Assert.That(DemoState.ShouldStart("InspectionExpanded", new[] { "--workbench-locked-timing", "some-path" }), Is.False);
             Assert.That(DemoState.ShouldStart("InspectionClutter", Array.Empty<string>()), Is.True);
             Assert.That(DemoState.ShouldStart("Inspection", Array.Empty<string>()), Is.False);
         }

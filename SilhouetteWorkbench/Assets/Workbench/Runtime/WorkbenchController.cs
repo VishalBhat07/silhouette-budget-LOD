@@ -23,6 +23,9 @@ namespace Workbench
         bool warnedInfeasible;
 
         public LodSelector.Decision CurrentDecision { get; private set; }
+        public int PartCount => ordered.Length;
+        // A level of -1 marks an item outside the current allocation.
+        public (PartLods Part, int Level) CurrentSelectionAt(int index) => (ordered[index], levels[index]);
         public int ScreenSizeExponent => screenSizeExponent;
         public LodPolicy ActivePolicy { get => policy; set => policy = value; }
         public int TriangleBudget { get => triangleBudget; set => triangleBudget = Mathf.Max(0, value); }
@@ -57,6 +60,7 @@ namespace Workbench
             losses = new float[ordered.Length][];
             active = new bool[ordered.Length];
             levels = new int[ordered.Length];
+            Array.Fill(levels, -1);
             for (var i = 0; i < ordered.Length; i++)
             {
                 if (i > 0 && ordered[i].Id == ordered[i - 1].Id)
@@ -80,6 +84,19 @@ namespace Workbench
         }
 
         public void ScorePose(Camera camera, LodPolicy selected, float[][] scores, bool[] visible)
+            => ScorePose(camera, selected, scores, visible, false, null);
+
+        public LodSelector.Decision SelectBlendForPose(Camera camera, int cap, int[] selection, float[][] nearbyWeights = null)
+        {
+            ScoreBlendForPose(camera, losses, active, nearbyWeights);
+            return LodSelector.Select(costs, losses, active, cap, selection);
+        }
+
+        public void ScoreBlendForPose(Camera camera, float[][] scores, bool[] visible, float[][] nearbyWeights = null)
+            => ScorePose(camera, LodPolicy.ThreeNearest, scores, visible, true, nearbyWeights);
+
+        void ScorePose(Camera camera, LodPolicy selected, float[][] scores, bool[] visible, bool blend,
+            float[][] nearbyWeights)
         {
             GeometryUtility.CalculateFrustumPlanes(camera, frustum);
             var cameraTransform = camera.transform;
@@ -97,7 +114,10 @@ namespace Workbench
                 var objectToCamera = eye - center;
                 var eyeDepth = Mathf.Max(camera.nearClipPlane, Vector3.Dot(-objectToCamera, forward));
                 var height = Mathf.Clamp01(radius * projectionScale / (camera.orthographic ? 1f : eyeDepth));
-                part.FillLoss(scores[i], selected, objectToCamera, height, screenSizeExponent);
+                if (blend)
+                    part.FillBlendLoss(scores[i], objectToCamera, nearbyWeights?[i]);
+                else
+                    part.FillLoss(scores[i], selected, objectToCamera, height, screenSizeExponent);
             }
         }
 
@@ -120,16 +140,17 @@ namespace Workbench
 
         public string CompareAtCurrentPose()
         {
-            Initialize();
+            if (ordered == null || !Application.isPlaying) Initialize();
+            var comparison = new int[ordered.Length];
             var output = new StringBuilder();
             output.AppendLine($"Shared workbench cap: {triangleBudget} triangles");
             foreach (LodPolicy item in Enum.GetValues(typeof(LodPolicy)))
             {
-                var decision = SelectForPose(viewCamera, item, triangleBudget, levels);
+                var decision = SelectForPose(viewCamera, item, triangleBudget, comparison);
                 output.Append($"{item}: {decision.Spent} triangles");
                 if (!decision.Feasible) output.Append(" (infeasible fallback)");
                 for (var i = 0; i < ordered.Length; i++)
-                    if (levels[i] >= 0) output.Append($"  {ordered[i].Id}=L{levels[i]}");
+                    if (comparison[i] >= 0) output.Append($"  {ordered[i].Id}=L{comparison[i]}");
                 output.AppendLine();
             }
             return output.ToString().TrimEnd();
