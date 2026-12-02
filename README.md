@@ -16,9 +16,11 @@ A large toolbox may look nearly unchanged at a lower level of detail, while a sm
 ./Results/orbital-salvage/OrbitalSalvage.x86_64 -force-glcore
 ```
 
-The guide starts paused in the chase camera at 2.45 seconds under a 32,000-triangle cap. Use **Z**, **C**, and **V** for Screen Size, View Average, and Three Nearest. Press **Enter** to advance through the guide. In the replay step, use **Space** to play or pause, **[ / ]** to scrub, **1 / 2** to switch between cockpit and chase, and **− / =** to change the cap. Advance to the high-cap example to check that all three policies spend **91,668 triangles**, then enter free dock exploration.
+Select **Run Comparison → Shuttle Sequence** to open the guide. It starts paused in the chase camera at 2.45 seconds under a 32,000-triangle cap. Click a policy card or use **Z**, **C**, **V**, and **B** for Screen Size, View Average, Three Nearest, and Learned Blend. Press **Enter** to advance. In the replay step, use **Space** to play or pause, **[ / ]** to scrub, **1 / 2** to switch cameras, and **− / =** to change the cap. At the high-cap example, select **Replay** to restart the guide or **Choose Another Sequence** to return to the picker.
 
-Add `--smoke-allocation-guide` to the launch command to check the opening comparison, high-cap tie, and dock handoff. The player exits after the smoke test. [Demo checkpoints](Reports/guided-allocation-demo.md)
+Add `--smoke-allocation-guide` to the launch command to check the opening comparison, Learned Blend selection, high-cap tie, and dock handoff. The player exits after the smoke test. [Demo checkpoints](Reports/guided-allocation-demo.md)
+
+Select **Run Comparison → Dock Sequence** for a nine-second camera pass along the observation gantry. At the locked inspection view, switch policies with **Z**, **C**, **V**, or **B** under the 16,000-triangle cap. The crane truss and two fans each show matched close-ups, mesh levels, and per-part triangle counts alongside their full-detail references. Press **F** to switch the whole scene to full detail. **Space** pauses or resumes the camera pass, **R** replays it, and **Esc** returns to the main menu. [Dock comparison results](Reports/guided-allocation-demo.md#dock-sequence)
 
 ## Analyze the recorded results
 
@@ -62,9 +64,9 @@ cd Results/orbital-salvage
 ./OrbitalSalvage.x86_64
 ```
 
-Keep the executable with its companion files and data folder. The player opens in a 1280 × 720 window.
+Keep the executable with its companion files and data folder. The player opens in a borderless fullscreen window at your display's resolution.
 
-The standalone player opens on the guided allocation comparison. Compare **Screen Size**, **View Average** and **Three Nearest** while the pose and cap are locked. Inspect the two parts beside their full-detail references, then play or scrub the same flight. Use **Enter the free dock** when you are ready to explore. Free play also includes Directional Silhouette. Launch with `--free-orbital-salvage` to start directly in the dock. The editor opens the selected scene in Play Mode. [Demo checks](Reports/guided-allocation-demo.md)
+The standalone player opens at the main menu. Select **Play the Game** to start the dock mission or **Run Comparison** to inspect the shuttle policies. Click **Back to Main Menu** or press **Esc** to return. Free play also includes Directional Silhouette. Launch with `--free-orbital-salvage` to start directly in the dock. The editor opens the selected scene in Play Mode. [Demo checks](Reports/guided-allocation-demo.md)
 
 Walk down from the observation gantry and retrieve the glowing cell on the port cargo stack. Use it to cycle the cargo lift, take it back, then carry it to engineering. Installing the cell restores emergency power. Collect the navigation core, follow the service drone through the open hatch, and use **E** at the extraction and boarding prompts.
 
