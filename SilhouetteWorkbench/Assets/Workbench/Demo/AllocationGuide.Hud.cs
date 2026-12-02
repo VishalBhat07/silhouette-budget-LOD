@@ -20,13 +20,14 @@ namespace Workbench.Demo
             "Replay the same flight under each policy.",
             "With more triangles, the policies can agree."
         };
-        static readonly string[] PolicyNames = { "Screen Size", "View Average", "Three Nearest" };
-        static readonly string[] PolicyKeys = { "Z", "C", "V" };
+        static readonly string[] PolicyNames = { "Screen Size", "View Average", "Three Nearest", "Learned Blend" };
+        static readonly string[] PolicyKeys = { "Z", "C", "V", "B" };
         static readonly string[] PolicyDescriptions =
         {
             "Uses projected size to decide where extra triangles go.",
             "Uses the average outline error from all baked angles.",
-            "Interpolates outline error from the three nearest baked views."
+            "Interpolates outline error from the three nearest baked views.",
+            "Fits how much to trust nearby views for each mesh family and detail level."
         };
 
         GUIStyle title, label, medium, small, signal, button;
@@ -73,9 +74,14 @@ namespace Workbench.Demo
         {
             GUI.Label(new Rect(24, 28, 900, 24), "ORBITAL SALVAGE  /  LOD ALLOCATION", signal);
             var status = failed ? "The allocation guide could not load." :
-                changingScene ? "Returning to the salvage dock…" : "Loading the shuttle flight…";
+                changingScene ? (SalvageMenu.Instance != null ? "Returning to the menu…" : "Returning to the salvage dock…") :
+                "Loading the shuttle flight…";
             GUI.Label(new Rect(24, 58, 950, 50), status, title);
-            if (failed && Control(new Rect(26, 136, 218, 42), "Enter the salvage dock", true))
+            if (SalvageMenu.Instance != null && !changingScene &&
+                Control(new Rect(26, 136, 218, 42), "Back to Main Menu", true))
+                ReturnToMenu();
+            else if (failed && SalvageMenu.Instance == null &&
+                Control(new Rect(26, 136, 218, 42), "Enter the salvage dock", true))
                 StartCoroutine(HandOff());
         }
 
@@ -83,7 +89,11 @@ namespace Workbench.Demo
         {
             GUI.Label(new Rect(24, 12, 450, 21), "ORBITAL SALVAGE  /  LOD ALLOCATION", signal);
             GUI.Label(new Rect(24, 34, 1150, 48), Titles[(int)state.Step], title);
-            if (!automatic && Control(new Rect(1062, 26, 194, 40), "Skip to free dock"))
+            if (SalvageMenu.Instance != null &&
+                Control(new Rect(1062, 26, 194, 40), "Back to Main Menu"))
+                ReturnToMenu();
+            else if (SalvageMenu.Instance == null && !automatic &&
+                Control(new Rect(1062, 26, 194, 40), "Skip to free dock"))
                 StartCoroutine(HandOff());
             if (automatic)
                 GUI.Label(new Rect(1082, 37, 170, 24), "GUIDED COMPARISON", signal);
@@ -166,16 +176,16 @@ namespace Workbench.Demo
             string capSuffix = state.CanScrub ? "" : "   ·   LOCKED";
             GUI.Label(new Rect(24, 555, 750, 27),
                 $"Budgeted hardware cap  {frameCap:N0} triangles{capSuffix}", medium);
-            for (int i = 0; i < Policies.Length; i++)
+            for (int i = 0; i < PolicyNames.Length; i++)
             {
-                var card = new Rect(24 + i * 253, 585, 246, 56);
+                var card = new Rect(24 + i * 190, 585, 182, 56);
                 bool selected = framePolicy == i;
                 Fill(card, Panel);
                 Outline(card, selected ? Cyan : Border);
                 if (!automatic && GUI.Button(card, GUIContent.none, GUIStyle.none)) state.SelectPolicy(i);
-                Write(new Rect(card.x + 11, card.y + 4, 206, 22), PolicyNames[i], medium, selected ? Cyan : White);
-                GUI.Label(new Rect(card.x + 11, card.y + 29, 211, 20), spending[i], small);
-                GUI.Label(new Rect(card.x + 220, card.y + 6, 26, 22), PolicyKeys[i], signal);
+                Write(new Rect(card.x + 10, card.y + 4, 145, 22), PolicyNames[i], medium, selected ? Cyan : White);
+                GUI.Label(new Rect(card.x + 10, card.y + 29, 156, 20), spending[i], small);
+                GUI.Label(new Rect(card.x + 163, card.y + 6, 18, 22), PolicyKeys[i], signal);
             }
 
             GUI.Label(new Rect(24, 644, 752, 26), sceneSummary, medium);
@@ -184,7 +194,7 @@ namespace Workbench.Demo
                 frameCap == AllocationGuideState.OpeningCap)
             {
                 GUI.Label(new Rect(24, 694, 754, 19),
-                    "Offline visible-mask error (8 parts)   ·   Screen Size 24.73%   ·   View Average 21.45%   ·   Three Nearest 21.45%", small);
+                    "Offline baseline errors (8 parts)   ·   Screen Size 24.73%   ·   View Average 21.45%   ·   Three Nearest 21.45%", small);
             }
             else if (frameView == 0 && frameTime == AllocationGuideState.OpeningTime &&
                 frameCap == AllocationGuideState.OpeningCap)
@@ -216,10 +226,15 @@ namespace Workbench.Demo
                     "The full-detail reference uses the finest mesh of every part." :
                     "The close-ups follow the colored boxes in the flight view.";
                 GUI.Label(new Rect(left, 574, 452, 24), note, small);
-                GUI.Label(new Rect(left, 604, 452, 24), "Z  Screen Size     C  View Average     V  Three Nearest", small);
+            }
+            if (state.Step == AllocationGuideStep.Tie && SalvageMenu.Instance != null &&
+                Control(new Rect(left, 668, 112, 33), "Replay"))
+            {
+                state.MoveTo(AllocationGuideStep.Opening);
+                state.SelectPolicy(0);
             }
             if (Control(new Rect(left + 228, 668, 224, 33), state.Step == AllocationGuideStep.Tie ?
-                "Enter the free dock  →" : "Next   ↵", true))
+                (SalvageMenu.Instance != null ? "Choose Another Sequence" : "Enter the free dock  →") : "Next   ↵", true))
                 AdvanceSection();
         }
 

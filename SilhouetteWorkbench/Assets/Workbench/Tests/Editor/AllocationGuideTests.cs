@@ -9,7 +9,8 @@ namespace Workbench.Tests
         [Test]
         public void StartupKeepsTheWorkbenchAndLegacyFlightCaptureSeparate()
         {
-            Assert.That(AllocationGuideState.ShouldStart("OrbitalSalvage", Array.Empty<string>(), false), Is.True);
+            Assert.That(AllocationGuideState.ShouldStart("OrbitalSalvage", Array.Empty<string>(), false), Is.False);
+            Assert.That(AllocationGuideState.ShouldStart("OrbitalSalvageMenu", new[] { "--smoke-allocation-guide" }, false), Is.True);
             Assert.That(AllocationGuideState.ShouldStart("ShuttleFlight", Array.Empty<string>(), false), Is.False);
             Assert.That(AllocationGuideState.ShouldStart("OrbitalSalvage", Array.Empty<string>(), true), Is.False);
             Assert.That(AllocationGuideState.ShouldStart("OrbitalSalvage", new[] { "--guide-allocation" }, true), Is.True);
@@ -44,8 +45,8 @@ namespace Workbench.Tests
             state.ChangeBudget(64000);
             state.Scrub(3.25f);
             state.TogglePlaying();
-            state.SelectPolicy(1);
-            Assert.That(state.Policy, Is.EqualTo(1));
+            state.SelectPolicy(3);
+            Assert.That(state.Policy, Is.EqualTo(3));
             Assert.That(state.Time, Is.EqualTo(3.25f));
             Assert.That(state.View, Is.Zero);
             Assert.That(state.Cap, Is.EqualTo(64000));
@@ -65,11 +66,16 @@ namespace Workbench.Tests
             var view = state.View;
             var cap = state.Cap;
             Assert.That(state.Policy, Is.Zero);
-            Assert.That(state.ApplyRecording(56f), Is.True);
+            Assert.That(state.ApplyRecording(55f), Is.True);
             Assert.That(state.Policy, Is.EqualTo(1));
             Assert.That(state.Time, Is.EqualTo(time));
-            Assert.That(state.ApplyRecording(61f), Is.True);
+            Assert.That(state.ApplyRecording(59f), Is.True);
             Assert.That(state.Policy, Is.EqualTo(2));
+            Assert.That(state.Time, Is.EqualTo(time));
+            Assert.That(state.View, Is.EqualTo(view));
+            Assert.That(state.Cap, Is.EqualTo(cap));
+            Assert.That(state.ApplyRecording(63f), Is.True);
+            Assert.That(state.Policy, Is.EqualTo(3));
             Assert.That(state.Time, Is.EqualTo(time));
             Assert.That(state.View, Is.EqualTo(view));
             Assert.That(state.Cap, Is.EqualTo(cap));

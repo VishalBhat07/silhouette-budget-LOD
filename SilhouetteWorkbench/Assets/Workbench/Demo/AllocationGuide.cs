@@ -10,7 +10,7 @@ namespace Workbench.Demo
 {
     public sealed partial class AllocationGuide : MonoBehaviour
     {
-        internal static readonly LodPolicy[] Policies = { LodPolicy.ScreenSize, LodPolicy.ViewAverage, LodPolicy.ThreeNearest };
+        static readonly LodPolicy[] BaselinePolicies = { LodPolicy.ScreenSize, LodPolicy.ViewAverage, LodPolicy.ThreeNearest };
         static readonly string[][] PartIds =
         {
             new[] { "aperture-port-coupling", "aperture-port-coolant" },
@@ -22,10 +22,10 @@ namespace Workbench.Demo
         public static bool Active { get; private set; }
 
         readonly AllocationGuideState state = new();
-        readonly LodSelector.Decision[] decisions = new LodSelector.Decision[Policies.Length];
+        readonly LodSelector.Decision[] decisions = new LodSelector.Decision[AllocationGuideState.PolicyCount];
         readonly int[] featured = new int[2];
         readonly Rect[] crops = new Rect[2];
-        readonly string[] spending = new string[Policies.Length];
+        readonly string[] spending = new string[AllocationGuideState.PolicyCount];
         readonly string[] featureStats = new string[2];
         readonly string[] featureChanges = new string[2];
         SalvageFlight flight;
@@ -35,20 +35,28 @@ namespace Workbench.Demo
         RenderTexture selectedFrame, referenceFrame;
         int[][] levels;
         int[] finest;
+        float[][] learnedWeights;
         int framePolicy = -1, frameCap, frameView;
         float frameTime;
         AllocationGuideStep frameStep;
         string sceneSummary;
         double readyAt;
         bool automatic, smoke, recordingStarted, haveFrame, failed, done, changingScene, dockVisible;
-        bool verifiedOpening, verifiedTie;
+        bool verifiedOpening, verifiedTie, verifiedLearnedBlend;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void StartGuide()
         {
             var args = Environment.GetCommandLineArgs();
             var scene = SceneManager.GetActiveScene();
-            if (Active || !AllocationGuideState.ShouldStart(scene.name, args, Application.isEditor)) return;
+            if (!AllocationGuideState.ShouldStart(scene.name, args, Application.isEditor)) return;
+            Open();
+        }
+
+        internal static void Open()
+        {
+            if (Active) return;
+            var args = Environment.GetCommandLineArgs();
             Active = true;
             var root = new GameObject("Orbital Salvage allocation guide");
             DontDestroyOnLoad(root);
@@ -78,8 +86,10 @@ namespace Workbench.Demo
                 controller = flight.FlightLods;
                 controller.enabled = false;
                 parts = controller.PrepareEvaluation();
-                levels = new int[Policies.Length][];
-                for (int i = 0; i < Policies.Length; i++) levels[i] = new int[parts.Count];
+                levels = new int[AllocationGuideState.PolicyCount][];
+                for (int i = 0; i < levels.Length; i++) levels[i] = new int[parts.Count];
+                learnedWeights = new float[parts.Count][];
+                for (int i = 0; i < parts.Count; i++) learnedWeights[i] = parts[i].CalibrateNearbyWeights();
                 finest = new int[parts.Count];
                 selectedFrame = NewFrame("Selected meshes");
                 referenceFrame = NewFrame("Full-detail reference");
@@ -93,7 +103,7 @@ namespace Workbench.Demo
             }
         }
 
-        static AsyncOperation Load(string scene)
+        internal static AsyncOperation Load(string scene)
         {
 #if UNITY_EDITOR
             return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
@@ -124,6 +134,13 @@ namespace Workbench.Demo
             var keyboard = Keyboard.current;
             if (automatic)
             {
+                if (smoke && !recordingStarted && !verifiedLearnedBlend &&
+                    state.Policy != AllocationGuideState.LearnedBlendIndex)
+                {
+                    state.SelectPolicy(AllocationGuideState.LearnedBlendIndex);
+                    return;
+                }
+
                 float elapsed = (float)(Time.unscaledTimeAsDouble - readyAt) - (smoke ? .5f : 5f);
                 if (elapsed < 0) return;
                 if (!recordingStarted)
@@ -146,6 +163,7 @@ namespace Workbench.Demo
                 if (keyboard.zKey.wasPressedThisFrame) state.SelectPolicy(0);
                 if (keyboard.cKey.wasPressedThisFrame) state.SelectPolicy(1);
                 if (keyboard.vKey.wasPressedThisFrame) state.SelectPolicy(2);
+                if (keyboard.bKey.wasPressedThisFrame) state.SelectPolicy(AllocationGuideState.LearnedBlendIndex);
                 if (keyboard.spaceKey.wasPressedThisFrame) state.TogglePlaying();
                 if (keyboard.digit1Key.wasPressedThisFrame) state.ChangeView(0);
                 if (keyboard.digit2Key.wasPressedThisFrame) state.ChangeView(1);
@@ -186,11 +204,12 @@ namespace Workbench.Demo
             camera.aspect = RenderWidth / (float)RenderHeight;
             if (compareAgain)
             {
-                for (int i = 0; i < Policies.Length; i++)
-                {
-                    decisions[i] = controller.SelectForPose(camera, Policies[i], state.Cap, levels[i]);
+                for (int i = 0; i < BaselinePolicies.Length; i++)
+                    decisions[i] = controller.SelectForPose(camera, BaselinePolicies[i], state.Cap, levels[i]);
+                int blend = AllocationGuideState.LearnedBlendIndex;
+                decisions[blend] = controller.SelectBlendForPose(camera, state.Cap, levels[blend], learnedWeights);
+                for (int i = 0; i < decisions.Length; i++)
                     spending[i] = $"{decisions[i].Spent:N0} triangles";
-                }
                 for (int i = 0; i < parts.Count; i++)
                     finest[i] = parts[i].FinestLevel;
             }
@@ -256,7 +275,8 @@ namespace Workbench.Demo
             var active = levels[state.Policy];
             for (int i = 0; i < parts.Count; i++)
             {
-                same &= levels[0][i] == levels[1][i] && levels[0][i] == levels[2][i];
+                for (int policy = 1; policy < levels.Length; policy++)
+                    same &= levels[0][i] == levels[policy][i];
                 if (active[i] < 0) continue;
                 visible++;
                 if (active[i] == finest[i]) atFinest++;
@@ -276,35 +296,68 @@ namespace Workbench.Demo
             if (!decisions[state.Policy].Feasible)
                 sceneSummary = "Cap below the coarsest visible meshes. The fallback exceeds the cap.";
             else if (same && visible == atFinest)
-                sceneSummary = $"All three choose the same meshes. All {visible} in-view parts are at full detail.";
+                sceneSummary = $"All four choose the same meshes. All {visible} in-view parts are at full detail.";
             else if (same)
-                sceneSummary = $"All three policies choose identical levels across {visible} in-view parts.";
+                sceneSummary = $"All four policies choose identical levels across {visible} in-view parts.";
             else if (state.Policy == 0)
                 sceneSummary = "Use Screen Size as the baseline, then compare the same frame.";
             else
                 sceneSummary = $"Compared with Screen Size  ·  {finer} parts finer  ·  {coarser} parts coarser";
 
             if (state.Step == AllocationGuideStep.Opening)
+            {
                 verifiedOpening |= !same && levels[0][featured[0]] != levels[2][featured[0]] &&
                     levels[0][featured[1]] != levels[2][featured[1]];
-            if (state.Step == AllocationGuideStep.Tie) verifiedTie |= same && visible > 0;
+                if (state.Policy == AllocationGuideState.LearnedBlendIndex)
+                    verifiedLearnedBlend = decisions[state.Policy].Feasible && visible > 0;
+            }
+            if (state.Step == AllocationGuideStep.Tie) verifiedTie |= same && visible > 0 && visible == atFinest;
         }
 
         void LogSelection()
         {
-            var log = new StringBuilder($"Allocation guide {state.Step}, {state.Time:0.00}s, view {state.View}, cap {state.Cap}, active {Policies[state.Policy]}");
-            for (int i = 0; i < Policies.Length; i++)
+            var log = new StringBuilder($"Allocation guide {state.Step}, {state.Time:0.00}s, view {state.View}, cap {state.Cap}, active {PolicyNames[state.Policy]}");
+            for (int i = 0; i < decisions.Length; i++)
             {
-                log.Append($" | {Policies[i]} spends {decisions[i].Spent}");
+                log.Append($" | {PolicyNames[i]} spends {decisions[i].Spent}");
                 foreach (int part in featured) log.Append($" {parts[part].Id}=L{levels[i][part]}");
             }
             Debug.Log(log.ToString());
+            if (smoke && state.Step == AllocationGuideStep.Opening &&
+                state.Policy == AllocationGuideState.LearnedBlendIndex)
+            {
+                var selection = new StringBuilder($"Opening Learned Blend selection: {decisions[state.Policy].Spent}");
+                for (int i = 0; i < parts.Count; i++) selection.Append($" {parts[i].Id}={levels[state.Policy][i]}");
+                Debug.Log(selection.ToString());
+            }
         }
 
         void AdvanceSection()
         {
-            if (state.Step == AllocationGuideStep.Tie) StartCoroutine(HandOff());
-            else state.MoveTo(state.Step + 1);
+            if (state.Step != AllocationGuideStep.Tie)
+                state.MoveTo(state.Step + 1);
+            else if (SalvageMenu.Instance != null)
+                ReturnToMenu(showComparisons: true);
+            else
+                StartCoroutine(HandOff());
+        }
+
+        void ReturnToMenu(bool showComparisons = false)
+        {
+            changingScene = true;
+            SalvageMenu.Instance.ReturnToMenu(showComparisons);
+        }
+
+        void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
+
+        void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
+        void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (scene.name != SalvageMenu.SceneName) return;
+            dockVisible = true;
+            if (clearCamera != null) clearCamera.enabled = false;
+            Destroy(gameObject);
         }
 
         IEnumerator HandOff()
@@ -320,8 +373,8 @@ namespace Workbench.Demo
             clearCamera.enabled = false;
             if (smoke)
             {
-                bool passed = done && verifiedOpening && verifiedTie && mission != null;
-                Debug.Log($"Allocation guide smoke {(passed ? "passed" : "failed")} · opening {verifiedOpening}, tie {verifiedTie}, dock {mission != null}");
+                bool passed = done && verifiedOpening && verifiedLearnedBlend && verifiedTie && mission != null;
+                Debug.Log($"Allocation guide smoke {(passed ? "passed" : "failed")} · opening {verifiedOpening}, Learned Blend {verifiedLearnedBlend}, tie {verifiedTie}, dock {mission != null}");
                 Application.Quit(passed ? 0 : 1);
             }
             if (done)

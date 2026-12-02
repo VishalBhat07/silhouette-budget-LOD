@@ -23,6 +23,8 @@ namespace Workbench.Demo
         internal const int MaximumCap = 128000;
         internal const float RecordingDockAt = 88f;
         internal const float RecordingDuration = 90f;
+        internal const int LearnedBlendIndex = 3;
+        internal const int PolicyCount = 4;
 
         public AllocationGuideStep Step { get; private set; }
         public float Time { get; private set; } = OpeningTime;
@@ -43,7 +45,7 @@ namespace Workbench.Demo
             bool requested = Array.IndexOf(args, GuideFlag) >= 0 ||
                 Array.IndexOf(args, RecordingFlag) >= 0 ||
                 Array.IndexOf(args, SmokeFlag) >= 0;
-            return (scene == DockScene && (!editor || requested)) || (scene == FlightScene && requested);
+            return requested && (scene == DockScene || scene == FlightScene || scene == SalvageMenu.SceneName);
         }
 
         public void MoveTo(AllocationGuideStep step)
@@ -57,7 +59,7 @@ namespace Workbench.Demo
 
         public void SelectPolicy(int index)
         {
-            Policy = Mathf.Clamp(index, 0, 2);
+            Policy = Mathf.Clamp(index, 0, PolicyCount - 1);
             Playing = false;
         }
 
@@ -109,28 +111,28 @@ namespace Workbench.Demo
             else if (elapsed < 50)
             {
                 MoveTo(AllocationGuideStep.Comparison);
-                SelectPolicy((int)((elapsed - 20) / 10));
+                SelectPolicy((int)((elapsed - 20) / 7.5f));
             }
             else if (elapsed < 70)
             {
                 MoveTo(AllocationGuideStep.Replay);
-                if (elapsed < 65)
+                if (elapsed < 66)
                 {
-                    var passage = (int)((elapsed - 50) / 5);
-                    var progress = (elapsed - 50 - passage * 5) / 5;
+                    var passage = (int)((elapsed - 50) / 4);
+                    var progress = (elapsed - 50 - passage * 4) / 4;
                     SelectPolicy(passage);
                     Scrub(Mathf.Lerp(1.7f, 3.4f, progress));
                 }
                 else
                 {
-                    SelectPolicy(2);
+                    SelectPolicy(LearnedBlendIndex);
                     ChangeView(0);
                 }
             }
             else
             {
                 MoveTo(AllocationGuideStep.Tie);
-                SelectPolicy(Mathf.Min(2, (int)((elapsed - 70) / 6)));
+                SelectPolicy((int)((elapsed - 70) / 4.5f));
             }
             return true;
         }

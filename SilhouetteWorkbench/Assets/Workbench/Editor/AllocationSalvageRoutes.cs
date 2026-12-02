@@ -16,7 +16,6 @@ namespace Workbench
         const int CutFrame = 104;
         const float Aspect = 16f / 9f;
 
-        static readonly Vector3 DockOffset = new(.6f, .25f, -.4f);
         static readonly Vector3 CockpitOffset = new(.12f, .08f, 0);
         static readonly Vector3 ChaseOffset = new(-1f, .65f, 0);
         static readonly string[] FlightRoutes = { "flight-cockpit", "flight-chase", "flight-cut" };
@@ -155,21 +154,8 @@ namespace Workbench
 
         void VisitDock(SalvageMission mission)
         {
-            var camera = mission.GetComponent<Camera>();
             var controller = Require<WorkbenchController>();
-            controller.enabled = false;
-            camera.aspect = Aspect;
-
-            // Restore the load-time actor positions and idle sample independent of Start timing.
-            mission.RestartMission();
-            var animation = mission.Player.GetComponentInChildren<Animation>();
-            if (animation != null)
-            {
-                foreach (AnimationState state in animation) state.time = 0;
-                animation.Sample();
-            }
-            mission.SetFrozen(true);
-            mission.enabled = false;
+            var camera = DockComparison.PrepareScene(mission, controller);
 
             for (int segment = 0; segment < SalvageStudy.Segments.Length; segment++)
             {
@@ -177,9 +163,7 @@ namespace Workbench
                 var route = $"dock-{segment}";
                 for (int frame = 0; frame < DockSamples; frame++)
                 {
-                    camera.transform.position = Vector3.Lerp(leg.start, leg.end, frame / (DockSamples - 1f))
-                        + DockOffset;
-                    camera.transform.LookAt(leg.target);
+                    DockComparison.SetCameraPose(camera, leg, frame / (DockSamples - 1f));
                     capture(route, frame, camera, controller);
                 }
             }

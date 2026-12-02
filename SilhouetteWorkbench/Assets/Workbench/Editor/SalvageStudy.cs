@@ -82,7 +82,7 @@ namespace Workbench
         // including the current NPC, cargo and hatch state, throughout a synchronous capture.
         internal static readonly (Vector3 start, Vector3 end, Vector3 target)[] Segments =
         {
-            (new Vector3(-4, 4, -10), new Vector3(4, 4, -8), new Vector3(1, 4, 10)),
+            Demo.DockComparison.GantryLeg,
             (new Vector3(-3, 1.7f, 7), new Vector3(-3, 1.7f, 12), new Vector3(-2.8f, 1.9f, 14.4f)),
             (new Vector3(-3, 2.1f, 16), new Vector3(.5f, 2.1f, 17.4f), new Vector3(2, 2.4f, 19.8f))
         };

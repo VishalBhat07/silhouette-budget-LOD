@@ -26,12 +26,17 @@ namespace Workbench
                 PlayerSettings.productName = "Orbital Salvage";
                 PlayerSettings.defaultScreenWidth = 1280;
                 PlayerSettings.defaultScreenHeight = 720;
-                PlayerSettings.defaultIsNativeResolution = false;
-                PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+                PlayerSettings.defaultIsNativeResolution = true;
+                PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
                 PlayerSettings.resizableWindow = false;
                 report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
-                    scenes = new[] { "Assets/Workbench/Scenes/OrbitalSalvage.unity", FlightScene.Path },
+                    scenes = new[]
+                    {
+                        $"Assets/Workbench/Scenes/{Demo.SalvageMenu.SceneName}.unity",
+                        "Assets/Workbench/Scenes/OrbitalSalvage.unity",
+                        FlightScene.Path
+                    },
                     target = BuildTarget.StandaloneLinux64,
                     locationPathName = Path.Combine(folder, "OrbitalSalvage.x86_64")
                 });

@@ -21,15 +21,21 @@ namespace Workbench
         static EnterPlayModeOptions previousOptions;
         static Exception failure;
         static double readyDeadline;
+        static bool learnedBlendCheck;
 
         [MenuItem("Workbench/Orbital Salvage/Capture Guided Development Poses")]
-        public static void Run()
+        public static void Run() => StartCapture(false);
+
+        public static void VerifyLearnedBlend() => StartCapture(true);
+
+        static void StartCapture(bool verifyBlend)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Start the capture from Edit Mode.");
             var scene = AssetDatabase.LoadAssetAtPath<SceneAsset>(FlightScene.Path);
             if (scene == null) throw new InvalidOperationException($"Missing capture scene {FlightScene.Path}.");
             failure = null;
+            learnedBlendCheck = verifyBlend;
             previousScene = EditorSceneManager.playModeStartScene;
             previousOptionsEnabled = EditorSettings.enterPlayModeOptionsEnabled;
             previousOptions = EditorSettings.enterPlayModeOptions;
@@ -90,6 +96,17 @@ namespace Workbench
                 var parts = flight.FlightLods.PrepareEvaluation();
                 using var geometry = new AllocationQualityReplay.Geometry(parts);
                 using var ids = new PerspectiveIdCapture(Width, Height);
+                if (learnedBlendCheck)
+                {
+                    flight.SetView(1);
+                    flight.SetClock(2.45f);
+                    var camera = flight.ChaseCamera;
+                    camera.aspect = Width / (float)Height;
+                    var verification = Path.GetFullPath(Path.Combine(Application.dataPath, "../../Results/learned-blend-guide"));
+                    CapturePose(verification, 2.45f, 32000, camera, flight.FlightLods, geometry, ids, true);
+                    Debug.Log($"Learned Blend opening capture written to {verification}");
+                    return;
+                }
                 foreach (var (name, view, time, cap) in new[]
                 {
                     ("bank-chase-32000", 1, 2.45f, 32000),
@@ -122,7 +139,7 @@ namespace Workbench
         }
 
         static void CapturePose(string folder, float time, int cap, Camera camera, WorkbenchController controller,
-            AllocationQualityReplay.Geometry geometry, PerspectiveIdCapture ids)
+            AllocationQualityReplay.Geometry geometry, PerspectiveIdCapture ids, bool includeLearnedBlend = false)
         {
             Directory.CreateDirectory(folder);
             var cameraPosition = camera.transform.position;
@@ -147,9 +164,21 @@ namespace Workbench
                 camera.targetTexture = target;
                 var reference = Save("FullDetail", finest);
                 foreach (var policy in Policies)
+                    WritePolicy(policy.ToString(), controller.SelectForPose(camera, policy, cap, levels));
+                if (includeLearnedBlend)
                 {
-                    var decision = controller.SelectForPose(camera, policy, cap, levels);
-                    var candidate = Save(policy.ToString(), levels);
+                    var weights = parts.Select(part => part.CalibrateNearbyWeights()).ToArray();
+                    var costs = parts.Select(part =>
+                        Enumerable.Range(0, part.FinestLevel + 1).Select(part.TrianglesAt).ToArray()).ToArray();
+                    var scores = costs.Select(row => new float[row.Length]).ToArray();
+                    var visible = new bool[parts.Count];
+                    controller.ScoreBlendForPose(camera, scores, visible, weights);
+                    WritePolicy("LearnedBlend", LodSelector.Select(costs, scores, visible, cap, levels));
+                }
+
+                void WritePolicy(string policy, LodSelector.Decision decision)
+                {
+                    var candidate = Save(policy, levels);
                     var counts = PartMaskMetrics.Measure(reference, candidate, parts.Count);
                     for (int part = 0; part < parts.Count; part++)
                     {
