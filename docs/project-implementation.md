@@ -12,7 +12,7 @@ Orbital Salvage uses a shared triangle cap for selected mechanical parts. Each p
 
 | Where | What it does |
 | --- | --- |
-| **Playable guide** | Switches among Screen Size, View Average, and Three Nearest. It shows live triangle spend and mesh levels alongside archived error measurements on fixed examples. [Guide](../SilhouetteWorkbench/Assets/Workbench/Demo/AllocationGuide.cs) · [HUD](../SilhouetteWorkbench/Assets/Workbench/Demo/AllocationGuide.Hud.cs) |
+| **Playable guides** | Shuttle and dock comparisons switch among Screen Size, View Average, Three Nearest, and Learned Blend. They show live triangle spend and matched part close-ups with full-detail references. [Shuttle guide](../SilhouetteWorkbench/Assets/Workbench/Demo/AllocationGuide.cs) · [Dock guide](../SilhouetteWorkbench/Assets/Workbench/Demo/DockComparison.cs) |
 | **Quality replay** | Tests all six policies on fixed workbench, dock, and flight routes. It renders each assignment and a full-detail reference from the same camera pose. The workbench also includes an exact-cost solver and a native Unity LODGroup control. [Quality replay](../SilhouetteWorkbench/Assets/Workbench/Editor/AllocationQualityReplay.cs) · [Exact-cost solver](../SilhouetteWorkbench/Assets/Workbench/Editor/ExactCostLod.cs) |
 | **Standalone timing** | Replays the workbench conditions with capture and HUD work disabled. It times mesh selection and application separately and records CPU and GPU frame samples. [Timing runner](../SilhouetteWorkbench/Assets/Workbench/Runtime/LockedStandaloneTiming.cs) |
 
